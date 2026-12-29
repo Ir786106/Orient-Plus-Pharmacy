@@ -1,0 +1,22 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+**/.dart_tool/
+**/build/
+**/.flutter-plugins*
+**/.idea/
+**/local.properties
+**/__pycache__/
+**/.venv/
+**/service-account*.json
+**/google-services.json
+**/GoogleService-Info.plist
+ml/checkpoints/
+ml/datasets/private/
+docs/source/
+*.key
+*.pem
+node_modules/
+
+.npm-cache/

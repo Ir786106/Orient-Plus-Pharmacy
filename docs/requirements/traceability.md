@@ -1,0 +1,36 @@
+# Requirements traceability (initial)
+
+Sources: MED-02 through MED-20 version 2.0 planning documentation (extracted text retrieved from Library, diagrams not yet verified), master development prompt. The uploaded 19-file set excludes MED-01.
+
+| Source | Requirement group | Phase | Acceptance evidence | State |
+|---|---|---|---|---|
+| MED-06 BR-01,04,05; MED-07 FR-06,08–10 | Shared catalog, FEFO batch ledger, purchasing, POS | 2,5,6 | TC-05–07,10,15,17 | Admin mock batch ledger, FEFO POS and refund; smoke tests passed; production pending |
+| BR-02,14,16; FR-03,04,07,20,21 | Private Rx review, exact item coverage, approval gate | 3,4,5,8 | TC-04,09,24,25,30 | Rx blocked in demo POS; secure customer upload/review and server gate pending |
+| BR-03; FR-02,05,06,07 | Search, quote, cart, pickup/delivery, order | 3,5,6 | TC-05,08,09 | Synthetic search and cart |
+| BR-06; FR-12 | Assigned rider, proof, return | 4,6 | TC-12–14 | Planned |
+| BR-07; FR-11 | COD, POS invoice, refund and idempotency | 2,6 | TC-11,16 | Planned |
+| BR-08,09; FR-01,14 | Role/MFA, branch scope, privacy, audit | 5,7 | Negative access and generic notifications | Planned |
+| FR-13,15; MED-13 | Reports, responsive and accessible UI | 1–4,11 | Widget, scaled text, keyboard and layout | Initial adaptive shell |
+| BR-11,13,15,17; FR-16–25 | Capture, OCR evidence, safe drafts, dataset, governance | 8,9 | TC-19–31 | Planned |
+| BR-12; MED-08 | Own scratch decoder and tokenizer; compare OCR and LoRA | 9 | Trained artifact and frozen evaluation | Planned |
+| BR-18; master prompt | Catalog search, FAQ, forecasting, expiry | 10 | Scoped access, accuracy, human confirmation | Planned |
+| MED-15,16,17,18 | Security, pharmacy safety, verification, deployment | 5–12 | RLS, backup, incident, compliance gates | Planned |
+
+Detailed per-ID rows, nonfunctional requirements and figure inspection remain discovery tasks. No test is marked passed without execution.
+
+## Advanced admin evidence (2026-12-29)
+| Requirement | Evidence | State |
+|---|---|---|
+| Purchasing BR-01/05, FR-08–10 | smoke_procurement.dart (34/34); existing ledger | Mock domain verified; UI source only |
+| Customer CRM (master advanced admin) | smoke_business.dart (25/25 incl. reporting) | POS-linked synthetic profile and feedback; online orders/privacy pending |
+| Reports FR-13 | LedgerReport, smoke_business.dart | Receipt/purchase/payment aggregates; COGS/profit unavailable |
+| Roles / branch / audit BR-08/09 | Planned branch-scoped RLS and transactions | Pending; no production permissions |
+
+## Phase 4 workforce / administration
+| Requirement group | Domain acceptance evidence | Status |
+|---|---|---|
+| BR-08/09, FR-01/14 permission and branch scope | smoke_phase4.dart | Fixed scoped policy; server claims/RLS pending |
+| Workforce and branch management (master Phase 4) | smoke_phase4.dart | Core registry, mock UI source; rich HR workflows pending |
+| Inventory branch transfer / reservations | smoke_phase4.dart + smoke_operations.dart | Single-batch workflow, conservation/idempotency; server atomicity pending |
+| Attendance, notifications, settings, audit | smoke_phase4.dart | Core mocked behavior; persistent and advanced workflow pending |
+| Responsive/accessible admin | admin test sources | Flutter execution blocked; not verified |

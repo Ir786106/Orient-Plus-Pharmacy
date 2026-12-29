@@ -1,0 +1,27 @@
+# Development roadmap
+
+| Phase | Deliverable | Exit gate |
+|---|---|---|
+| 0 | Specification, repo, local tooling, traceability | Source reviewed; documented blockers |
+| 1 | Shared branding, themes and adaptive navigation | Widget and responsive tests |
+| 2 | Admin dashboard, products, inventory, POS, orders, finance, settings | Synthetic critical tasks work |
+| 3 | Customer identity, catalog, cart, Rx, checkout, tracking, support | Synthetic end-to-end journey |
+| 4 | Pharmacist and rider role UIs | Review, dispatch and failure workflows |
+| 5 | Supabase migrations, auth, storage, RLS, realtime | Negative role and database tests |
+| 6 | Transactional FEFO, POS, orders, purchasing, COD, reconciliation | No oversell; approval and idempotency guards |
+| 7 | Firebase Cloud Messaging, supported crash reports and privacy-aware analytics | Generic push only; scope tested |
+| 8 | Private OCR, evidence-linked drafts and human review | No unsupported field or approval bypass |
+| 9 | OrientRx-LM scratch tokenizer, model, training and comparator | Reproducible synthetic tests and evaluation |
+| 10 | Approved FAQ, forecasting and expiry/stock analytics | Human confirmation, privacy checks |
+| 11 | Comprehensive security, performance, accessibility and platform testing | Critical defects resolved |
+| 12 | CI, staged deployments, metrics, backups, user guides | Approval gates; no production activation without authorization |
+
+Start with a single branch, branch-ready data model, COD and pickup. Payment adapters, real-world pilots, regulated categories and cold-chain support require separate approval.
+
+## Current milestone
+Phase 2: core admin medicine/batch/POS simulation implemented and domain smoke checks passed. Flutter preview not verified. Pending: procurement, suppliers, customer/staff/branch/settings modules and online workflows. Phase exit requires running Flutter tests and actual visual checks.
+## Advanced admin milestone (2026-12-29)
+Supplier/PO, inventory-linked receiving/returns, CRM and ledger reporting implemented with local mocks; 94 domain checks passed. Next: approved toolchain recovery, centralized role and branch scope, staff management, auditable multi-branch transfer architecture, notifications/settings, orders and role portals. Production transactions/RLS and all Flutter QA remain gates.
+
+## Workforce / multi-branch / administration (0.4.0)
+Domain and frontend source delivered in partial milestone. Existing regression 94/94 and 67 new checks passed. Complete rich workflow gaps and authenticated server enforcement; compile and visual tests remain required before Phase 4 acceptance.

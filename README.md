@@ -8,7 +8,7 @@ A modular pharmacy operations and online delivery platform designed for Pakistan
 
 | Milestone | Status |
 |---|---|
-| Current development version | 0.4.0 - partial Phase 4 |
+| Current development version | 0.4.0 — partial Phase 4 |
 | Domain smoke checks | 161/161 passed on 2026-12-29 |
 | Core Dart static analysis | Passed |
 | Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
