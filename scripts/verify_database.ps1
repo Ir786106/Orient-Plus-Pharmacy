@@ -7,5 +7,15 @@ try {
     $cli = Get-Supabase
     Assert-RunningLocalSupabase $cli
     Invoke-Checked $cli @('db','lint','--local','--level','error')
-    Invoke-Checked $cli @('test','db','--local')
+    $tests = @(
+        'supabase/tests/phase5/phase5.test.sql',
+        'supabase/tests/phase5b/security.test.sql',
+        'supabase/tests/phase5b/procurement.test.sql'
+    )
+    $discovered = @(Get-ChildItem supabase/tests -Recurse -File | Where-Object { $_.Extension -in '.sql','.pg' })
+    if ($discovered.Count -ne $tests.Count) { throw 'Database test manifest changed; review and update explicit test runner.' }
+    foreach ($test in $tests) {
+        if (-not (Test-Path -LiteralPath $test -PathType Leaf)) { throw "Missing database test: $test" }
+        Invoke-Checked $cli @('test','db',$test,'--local')
+    }
 } finally { Pop-Location }

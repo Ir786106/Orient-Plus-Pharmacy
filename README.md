@@ -8,8 +8,8 @@ A modular pharmacy operations and online delivery platform designed for Pakistan
 
 | Milestone | Status |
 |---|---|
-| Current development version | 0.6.0 - partial Phase 6 |
-| Domain smoke checks | 212/212 passed on 2026-12-29 |
+| Current development version | 0.6.1 - partial Phase 6B |
+| Domain smoke checks | 236/236 passed on 2026-12-29 |
 | Core Dart static analysis | Passed |
 | Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
 | Backend / Firebase / OrientRx-LM | SQL and adapter source prepared; not connected or trained |
@@ -163,3 +163,6 @@ Current partial development milestone 0.6.0. Typed read contracts for retail lis
 
 
 Phase 6 source commit `9ea72b478fe09b2f60ff6c341f6c45853cb54221db7d54f3e28d69f1eca27598`; [draft PR #1](https://github.com/Ir786106/Orient-Plus-Pharmacy/pull/1). [Actual CI run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52581861990) failed while fetching the exact commit, before any test/build/migration ran; see [evidence](docs/testing/end-to-end-results.md). No false pass or production readiness claim.
+
+## Phase 6B runtime checkpoint
+24 checkout draft checks added; cart preparation is not an enabled connected checkout. Exact revision guard and explicit database test manifest prepared. GitHub Actions runs 52581861990 and 52582369131 failed at checkout. The local Windows Flutter cache and Docker daemon remain blocked. All 84 database assertions are unexecuted. See docs/testing/phase6b-milestone.md and docs/development/git-checkout-recovery.md.

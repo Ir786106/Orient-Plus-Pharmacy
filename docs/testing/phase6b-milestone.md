@@ -1,0 +1,7 @@
+# Phase 6B - 0.6.1 partial acceptance
+Date: 2026-12-29.
+- 212/212 baseline rerun; 24 new checkout draft assertions passed, total 236/236. Core analyzer no issues. Formatter via --suppress-analytics: 42 Dart files, zero changes, exit 0, unresolved flutter_lints warnings. First ordinary format emitted telemetry permission error after formatting; repeat succeeded.
+- 7 migrations / 42 declared RLS tables / 35 definer declarations static check only. Three nested pgTAP files declare 41+28+15=84; PowerShell inspection confirmed counts; actual 0/84. New explicit CI/Windows paths and Python manifest check prepared; Python alias inaccessible, manifest script not executed locally.
+- Local Git remote correct, unborn HEAD, remote ls-remote fails getaddrinfo. Second existing CI run also failed at checkout; no substantive tests. Exact event revision gate added, no claim of recovery.
+- Docker CLI 29.10.2 now visible; daemon default local named pipe absent and Docker config inaccessible. Firebase cmd now visible, not connected. Supabase/psql absent. Flutter lockfile owner is current Windows user but read/write open denied; version attempt stalled and terminated. No alternate SDK verified. No permission changes.
+- No runtime migrations, Auth, RLS, concurrency, Flutter build or connected checkout. CheckoutDraft source only, tested locally with synthetic records. No live changes, production claims or pharmacist/rider integration.

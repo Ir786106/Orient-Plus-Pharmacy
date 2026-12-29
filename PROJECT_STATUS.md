@@ -2,7 +2,7 @@
 Updated: 2026-12-29
 
 ## Current milestone
-0.6.0 - partial Phase 6. 212/212 local domain checks passed; runtime and GitHub Actions checkout blocked. See Phase 6 evidence below.
+0.6.1 - partial Phase 6B. 236/236 local domain checks passed; Git checkout, Flutter and database runtime remain blocked. See Phase 6B evidence below.
 
 ## Implemented
 - Existing 0.3.0 catalog, inventory, FEFO, POS/refunds, procurement, CRM and partial finance preserved; default BR-MAIN records keep IDs/history.
@@ -72,3 +72,10 @@ Updated: 2026-12-29
 - Remote Phase 6 source checkpoint verified on development/phase-6: 9ea72b478fe09b2f60ff6c341f6c45853cb54221db7d54f3e28d69f1eca27598. All 22 expected changed paths returned; eight source/config/status samples matched bytes. Draft PR #1 https://github.com/Ir786106/Orient-Plus-Pharmacy/pull/1 (unmerged, main unchanged).
 - Actual CI run https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52581861990: five jobs failed at actions/checkout@v4 (Dart, Flutter admin, Flutter customer, database, security); transactional skipped because database dependency failed. Logs show `fatal: couldn't find remote ref 9ea72b478fe09b2f60ff6c341f6c45853cb54221db7d54f3e28d69f1eca27598`, exit 128, after repeated checkout attempts. No SDK install, tests or migrations executed on CI. Connector readback succeeded, runner Git transport did not. No safe fix proven; restore normal Git clone/fetch or reconcile commit visibility before retry. No test disabled or branch protection bypassed.
 
+## Phase 6B - 0.6.1 partial (2026-12-29)
+- Baseline 212/212 rerun, new checkout draft 24/24, total 236/236; core Dart analysis clean. Formatter exit 0, 42 files unchanged; unresolved flutter_lints warnings. PowerShell regression file execution denied by system policy; equivalent individual Dart commands ran without changing policy.
+- New files: packages/core/lib/checkout_draft.dart, scripts/smoke_checkout_draft.dart, scripts/verify_database_manifest.py, docs/development/git-checkout-recovery.md, docs/architecture/checkout-integration.md, docs/testing/phase6b-milestone.md. Modified CI workflow, scripts/verify_database.ps1 and tracking documents. No SQL migration changed.
+- Local git HEAD unborn and ls-remote getaddrinfo error. Connector checkpoint 82d0073c6113b189fe8503cdd96cee25a3fede5cedd5ea914e6524d817796b76 readable, but run 52582369131 failed same ref fetch as earlier 52581861990; transactional skipped each time. Added exact SHA guard, checkout recovery unproven.
+- Docker executable now discovered (29.10.2); default npipe daemon unavailable, config read denied. Firebase cmd discovered, not connected. Supabase/psql absent. Flutter lock write-open denied, version stalled then cancelled; SDK remains blocked. No security settings changed.
+- Static SQL 7 migrations, 42 declared RLS tables, 35 definer declarations; 84 planned across 3 files, 0 executed. Prepared explicit paths and manifest guard; Python locally unavailable. Auth, RLS, concurrency, Flutter builds, real checkout and administrative mutations all unverified. No clinical/rider, production, hosted database or deployment.
+- Next restore ordinary Git transport and writable Flutter SDK plus disposable local Docker/Supabase. Run all gates, then connect tested checkout and admin operations.

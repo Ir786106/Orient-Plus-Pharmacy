@@ -7,3 +7,6 @@ Fresh local Supabase starts on each DB runner; no link, reset, hosted connection
 The static source scan checks common key signatures and prohibited tracked paths; not a full dependency or security audit. No local Python executable was available (WindowsApps alias inaccessible), so new Python test scripts are prepared but not executed locally. Do not mark CI passed without returned job conclusions. Inspect actual failure logs before fixing; never disable meaningful assertions.
 
 First CI run actually started but checkout failed on all five runnable jobs; transactional dependency skipped. Exact failure and commit URL in docs/testing/end-to-end-results.md. No completed runtime acceptance.
+
+## Phase 6B revision and manifest gates
+All checkout jobs now pin the exact event revision and compare git rev-parse HEAD with GITHUB_SHA. A failed checkout still fails; no fallback. Three SQL suites are enumerated explicitly, with planned counts checked before execution. The second pre-change run 52582369131 failed with the same class of ref error; no runtime work took place. See git-checkout-recovery.md.

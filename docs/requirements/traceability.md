@@ -59,3 +59,10 @@ Detailed per-ID rows, nonfunctional requirements and figure inspection remain di
 | BR-08/09 FR-01/14 | test_auth_order_ci.py + 84 prepared pgTAP assertions | Real Auth/REST and RLS execution pending |
 | BR-01/05 FR-08-10 | test_inventory_concurrency_ci.py | Actual two-session script prepared; not executed |
 | MED-17/18 | local-verification.yml, GitHub workflow | CI prepared; verification pending |
+
+## Phase 6B
+| Requirement | Evidence | Status |
+|---|---|---|
+| BR-03 FR-02/05/06/07 | checkout_draft.dart, smoke_checkout_draft.dart | 24 local assertions; no mutation/quote enabled |
+| BR-08/09 FR-01/14 | explicit nested suites and manifest | 84 planned, 0 executed |
+| MED-17/18 | exact event revision guard | Source only; prior checkout failures unresolved |

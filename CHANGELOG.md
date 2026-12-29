@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.1 - 2026-12-29 (partial runtime readiness)
+- Re-ran 212 baseline checks, added 24 immutable scoped checkout draft checks; 236/236 total. Core analysis clean.
+- Added exact event checkout revision guard, explicit three nested pgTAP suites and manifest check. Prior CI runs failed before substantive checks.
+- Docker CLI discovered, daemon inaccessible; Flutter cache denied, database and connected runtime unverified. No mutations enabled or hosted/deployment changes.
+
 ## 0.6.0 - 2026-12-29 (partial business integration)
 - Published verified Phase 5B checkpoint on development/phase-6; added ongoing GitHub policy and local-only CI jobs, actual-session concurrency and Auth/REST scenario scripts.
 - Added strict typed connected read repositories for retail catalog, branch inventory and customer orders; connected viewer source updated; 31 new domain checks, 212/212 total. No database or Flutter runtime verified locally.

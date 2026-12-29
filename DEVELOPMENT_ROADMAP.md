@@ -34,3 +34,6 @@ Regression and source hardening completed, 84 DB assertions and actual-connectio
 
 ## Phase 6 (0.6.0 partial)
 Development branch checkpoint 0.5.1 published; CI and typed read integration source prepared, 212 domain checks passed. Exit requires actual CI, SQL/RLS/auth/concurrency, Flutter builds and tested connected transactions/customer checkout. Then licensed pharmacist review and rider integration, Firebase notification lifecycle and OrientRx-LM OCR/draft development. No production deployment.
+
+## Phase 6B (0.6.1 partial)
+Exact event revision guard and nested DB tests prepared. 236/236 Dart local checks; checkout draft contract only. Git transport and Flutter/Docker runtime remain blocked. Next restore retrievable Git checkout and disposable backend, execute 84 assertions and real Auth/concurrency, then activate only verified order workflows. No production work.
