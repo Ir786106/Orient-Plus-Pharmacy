@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.0 - 2026-12-29 (partial business integration)
+- Published verified Phase 5B checkpoint on development/phase-6; added ongoing GitHub policy and local-only CI jobs, actual-session concurrency and Auth/REST scenario scripts.
+- Added strict typed connected read repositories for retail catalog, branch inventory and customer orders; connected viewer source updated; 31 new domain checks, 212/212 total. No database or Flutter runtime verified locally.
+- No hosted Supabase or production deployment. CI and business acceptance remain pending.
+
 ## 0.5.1 - 2026-12-29 (partial activation milestone)
 - Added corrective SQL integrity/Storage policy migration, 43 additional pgTAP scenarios, separate-connection concurrency test, PowerShell diagnostics/setup/test/launch scripts and local-only CI workflow.
 - Re-executed 181 domain checks; core analyzer and Dart formatter exit 0. Seven SQL sources pass static structure check only; 84 database assertions remain unexecuted. No Flutter or local DB runtime due to execution restrictions and unavailable tooling.
@@ -34,4 +39,5 @@
 - Added shared Flutter Material 3 foundation, synthetic catalog, adaptive admin/customer routes, initial dashboard and customer cart.
 - Added provisional requirements traceability, roadmap, architecture decisions and public configuration template.
 - No remote push, live data integration, clinical AI training or production deployment performed.
+
 

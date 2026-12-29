@@ -51,3 +51,11 @@ Detailed per-ID rows, nonfunctional requirements and figure inspection remain di
 | BR-01/05 FR-08-10 | 15 additional procurement assertions + actual-connection reservation script | Prepared only; PostgreSQL unavailable |
 | BR-02/14/16 | Restrictive private Storage guard, qualified reviewer/revocation checks | SQL source only; upload, hashing and signed access pending |
 | FR-13/15, MED-17/18 | 181 domain checks rerun, 38 formatted, local CI source | Domain checks passed; Flutter and DB runtime blocked |
+
+## Phase 6
+| Requirement | Evidence | State |
+|---|---|---|
+| BR-03 FR-02/05/06/07 | connected_read.dart / smoke_connected_read.dart | 31 contracts passed (includes branch read and customer order safety); UI source only |
+| BR-08/09 FR-01/14 | test_auth_order_ci.py + 84 prepared pgTAP assertions | Real Auth/REST and RLS execution pending |
+| BR-01/05 FR-08-10 | test_inventory_concurrency_ci.py | Actual two-session script prepared; not executed |
+| MED-17/18 | local-verification.yml, GitHub workflow | CI prepared; verification pending |

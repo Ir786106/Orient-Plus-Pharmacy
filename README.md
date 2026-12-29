@@ -8,8 +8,8 @@ A modular pharmacy operations and online delivery platform designed for Pakistan
 
 | Milestone | Status |
 |---|---|
-| Current development version | 0.5.0 — partial Phase 5 |
-| Domain smoke checks | 181/181 passed on 2026-12-29 |
+| Current development version | 0.6.0 - partial Phase 6 |
+| Domain smoke checks | 212/212 passed on 2026-12-29 |
 | Core Dart static analysis | Passed |
 | Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
 | Backend / Firebase / OrientRx-LM | SQL and adapter source prepared; not connected or trained |
@@ -101,7 +101,8 @@ dart analyze packages/core/lib
 | CRM and financial calculations | 25/25 |
 | Workforce and administration | 67/67 |
 | Backend contracts | 20/20 |
-| **Total** | **181/181** |
+| Typed connected reads | 31/31 |
+| **Total** | **212/212** |
 
 These are domain checks, not Flutter UI tests or production integration tests. See the [Phase 4 verification report](docs/testing/phase4-milestone.md).
 
@@ -153,3 +154,10 @@ Use the [Windows setup guide](docs/setup/windows-development.md), [Flutter troub
 Local scripts refuse linked projects and unrecognized Docker endpoints. The concurrency test retains only unique synthetic fixtures in a disposable local database. The explicit connected launch scripts require a local publishable key and pgTAP to pass first; they are not full business UIs. No automatic reset or deployment.
 
 Current evidence: [Phase 5B report](docs/testing/phase5b-milestone.md), [DB runtime results](docs/testing/database-runtime-results.md), [source security audit](docs/security/database-security-audit.md), [connected verification](docs/testing/connected-app-verification.md). 181/181 domain checks re-executed; seven SQL migration sources, 42 declared RLS tables, 84 database assertions prepared but not executed. Flutter cache, Docker and CLI/network remain blockers. CI workflow is source only, not run. No hosted credentials required for these checks.
+
+
+## Phase 6: connected reads and CI
+
+Current partial development milestone 0.6.0. Typed read contracts for retail listings, branch inventory and customer-owned orders are tested with a fake gateway; connected viewer source uses them, but Flutter and real local authentication remain unverified. No connected transaction forms, Rx fulfillment or live deployment enabled. 212/212 domain checks executed; 84 pgTAP assertions still unexecuted locally. CI now has separate Dart, Flutter, DB, transactional and limited security jobs, including actual Auth/REST and two-session inventory scripts. See [CI](docs/development/ci-cd.md), [GitHub workflow](docs/development/github-workflow.md), and [Phase 6 evidence](docs/testing/phase6-milestone.md). Development branch preserves partial work; main remains prior verified snapshot.
+
+

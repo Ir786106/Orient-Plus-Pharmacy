@@ -1,46 +1,101 @@
 name: Local development verification
 on:
+  push:
+    branches: [main, 'development/**']
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  flutter:
+  dart:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
         with:
-          channel: stable
-      - name: Domain checks, formatting and static analysis
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Domain checks and analysis
         run: |
           for suite in scripts/smoke*.dart; do dart "$suite" || exit 1; done
           dart --suppress-analytics analyze packages/core/lib
           dart format --output=none --set-exit-if-changed packages apps scripts
           dart scripts/check_backend_sql.dart
-      - name: Flutter mock and connected source checks
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [admin_app, customer_app]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Dependencies, tests and both web entry points
+        working-directory: apps/${{ matrix.app }}
         run: |
-          for app in admin_app customer_app; do
-            (cd "apps/$app" && flutter pub get && flutter analyze && flutter test && flutter build web && flutter build web -t lib/connected_main.dart) || exit 1
-          done
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build web
+          flutter build web -t lib/connected_main.dart
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: supabase/setup-cli@v3
         with:
-          # Existing TOML configuration remains on the 2.x CLI family until verified.
           version: '^2'
-      - name: Verify local-only configuration
+      - name: Confirm disposable local configuration
         run: |
           grep -q '^project_id = "orient-plus-pharmacy-local"$' supabase/config.toml
           test ! -e supabase/.temp/project-ref
-      - name: Start disposable stack without printing generated keys
+      - name: Start fresh local stack
         run: supabase start >/dev/null
-      - name: Execute schema lint and pgTAP tests
+      - name: Lint and pgTAP (includes RLS, procurement, POS, transfer and ordering)
         run: |
           supabase db lint --local --level error
           supabase test db --local
-      # Hosted Supabase access tokens, deployment credentials and real data are never needed.
+  transactional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: database
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '^2'
+      - name: Start isolated stack for competing sessions
+        run: |
+          grep -q '^project_id = "orient-plus-pharmacy-local"$' supabase/config.toml
+          test ! -e supabase/.temp/project-ref
+          supabase start >/dev/null
+      - name: Execute simultaneous last-unit reservation
+        run: python3 scripts/test_inventory_concurrency_ci.py --confirm-disposable-ci
+      - name: Verify actual Auth and customer REST ordering
+        run: python3 scripts/test_auth_order_ci.py --confirm-disposable-ci
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Detect common credential signatures and forbidden tracked file types
+        run: python3 scripts/check_public_source.py
+

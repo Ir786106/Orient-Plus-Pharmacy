@@ -17,3 +17,6 @@
 
 - ADR-013: Preserve six initial SQL migrations; use additive 00700 corrective migration for stricter cross-entity integrity and restrictive prescription Storage policies. Runtime behavior remains unverified.
 - ADR-014: Local-only test scripts require explicit disposable confirmation, loopback verification and local Docker context; no automatic reset, remote link, or deployment. Separate real-connection test commits unique synthetic fixtures, retained without deleting existing data. CI is PR/manual, no hosted resources.
+
+- ADR-015: Public repository sync is authorized for reviewed non-force source commits; partial milestones use development branch and draft review. No production deployment or hosted migration. Actual CI and publication evidence recorded separately.
+- ADR-016: Typed connected read contracts reject malformed/cross-scope rows; RLS remains authoritative, mock entry points untouched. No mutation forms until runtime security and transaction gates pass.

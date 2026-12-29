@@ -31,3 +31,6 @@ SQL sources and opt-in connected UI/repository contracts prepared; 181 domain ch
 
 ## Phase 5B activation (0.5.1 partial)
 Regression and source hardening completed, 84 DB assertions and actual-connection test prepared. Environment blocks local startup and Flutter execution. Exit gate remains all local migrations, pgTAP and distinct-identity API/RLS, Auth, concurrency and Flutter tests/builds. Phase 6: only after those gates, verified transactional business integration (order quotes, returns, invoice/COD, selected admin and customer workflows). No production deployment.
+
+## Phase 6 (0.6.0 partial)
+Development branch checkpoint 0.5.1 published; CI and typed read integration source prepared, 212 domain checks passed. Exit requires actual CI, SQL/RLS/auth/concurrency, Flutter builds and tested connected transactions/customer checkout. Then licensed pharmacist review and rider integration, Firebase notification lifecycle and OrientRx-LM OCR/draft development. No production deployment.

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:orient_core/backend.dart';
+import 'package:orient_core/connected_read.dart';
+import 'package:orient_core/orient_core.dart';
 
 import 'supabase_gateway.dart';
 
@@ -203,6 +205,8 @@ class ConnectedHome extends StatefulWidget {
 
 class _ConnectedHomeState extends State<ConnectedHome> {
   late Future<List<Map<String, Object?>>> data;
+  bool showOrders = false;
+  String? inventoryOrg, inventoryBranch;
   @override
   void initState() {
     super.initState();
@@ -212,6 +216,19 @@ class _ConnectedHomeState extends State<ConnectedHome> {
   Future<List<Map<String, Object?>>> load() async {
     final g = widget.gateway;
     if (widget.staff) {
+      if (inventoryOrg != null && inventoryBranch != null) {
+        final batches = await ConnectedReadRepository(g)
+            .inventory(inventoryOrg!, inventoryBranch!);
+        return batches
+            .map(
+              (batch) => <String, Object?>{
+                'name': batch.lot,
+                'detail':
+                    '${batch.state.name} | quantity ${batch.quantity} | reserved ${batch.reserved} | expiry ${batch.expiry}',
+              },
+            )
+            .toList();
+      }
       final memberships = await ConnectedRepository(g)
           .memberships(widget.identity.userId);
       if (memberships.isEmpty) return [];
@@ -233,22 +250,32 @@ class _ConnectedHomeState extends State<ConnectedHome> {
             (r) => {
               'name': r['role_code'],
               'detail': r['branch_id'] ?? 'Organization scope',
+              'organization': r['organization_id'],
+              'branch': r['branch_id'],
             },
           )
           .toList();
     }
-    final rows = await g.query(
-      'medicines',
-      equals: {'active': true, 'retail_enabled': true},
-      offset: 0,
-      limit: 50,
-    );
+    final repository = ConnectedReadRepository(g);
+    if (showOrders) {
+      final orders = await repository.customerOrders(widget.identity.userId);
+      return orders
+          .map(
+            (order) => <String, Object?>{
+              'name': 'Order ${order.id}',
+              'detail':
+                  '${order.state.name} | ${formatPkr(order.totalMinor)} | COD',
+            },
+          )
+          .toList();
+    }
+    final rows = await repository.retailCatalog();
     return rows
         .map(
-          (r) => {
-            'name': r['name'],
+          (listing) => <String, Object?>{
+            'name': listing.name,
             'detail':
-                'PKR ${(r['price_minor'] as int) / 100} · ${r['requires_prescription'] == true ? 'Prescription required' : 'Non-prescription listing'}',
+                '${formatPkr(listing.priceMinor)} | ${listing.requiresPrescription ? 'Prescription required' : 'Non-prescription listing'}',
           },
         )
         .toList();
@@ -287,6 +314,28 @@ class _ConnectedHomeState extends State<ConnectedHome> {
             '${widget.label} — authenticated session; operations not enabled',
           ),
         ),
+        if (widget.staff && inventoryBranch != null)
+          TextButton(
+            onPressed: () => setState(() {
+              inventoryOrg = null;
+              inventoryBranch = null;
+              data = load();
+            }),
+            child: const Text('Back to staff scope'),
+          ),
+        if (!widget.staff)
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('Catalog')),
+              ButtonSegment(value: true, label: Text('My orders')),
+            ],
+            selected: {showOrders},
+            onSelectionChanged: (selection) => setState(() {
+              showOrders = selection.single;
+              data = load();
+            }),
+          ),
+
         Expanded(
           child: FutureBuilder<List<Map<String, Object?>>>(
             future: data,
@@ -313,8 +362,12 @@ class _ConnectedHomeState extends State<ConnectedHome> {
                 return Center(
                   child: Text(
                     widget.staff
-                        ? 'No active authorized staff scope.'
-                        : 'No available listings.',
+                        ? (inventoryBranch == null
+                              ? 'No active authorized staff scope.'
+                              : 'No accessible inventory batches.')
+                        : (showOrders
+                              ? 'No customer orders.'
+                              : 'No available listings.'),
                   ),
                 );
               return ListView.builder(
@@ -322,6 +375,21 @@ class _ConnectedHomeState extends State<ConnectedHome> {
                 itemBuilder: (context, i) => ListTile(
                   title: Text('${rows[i]['name']}'),
                   subtitle: Text('${rows[i]['detail']}'),
+                  onTap:
+                      widget.staff &&
+                          inventoryBranch == null &&
+                          rows[i]['branch'] is String &&
+                          rows[i]['organization'] is String &&
+                          {
+                            'branch_manager',
+                            'inventory_manager',
+                          }.contains(rows[i]['name'])
+                      ? () => setState(() {
+                          inventoryOrg = rows[i]['organization'] as String;
+                          inventoryBranch = rows[i]['branch'] as String;
+                          data = load();
+                        })
+                      : null,
                 ),
               );
             },
