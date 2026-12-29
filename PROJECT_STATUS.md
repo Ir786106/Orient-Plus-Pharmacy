@@ -2,7 +2,7 @@
 Updated: 2026-12-29
 
 ## Current milestone
-0.4.0 development milestone — user Phase 4 workforce / multi-branch / administration. Domain implementation and admin frontend source added; Phase 4 acceptance remains partial pending Flutter QA, deeper features and production integration.
+0.6.0 - partial Phase 6. 212/212 local domain checks passed; runtime and GitHub Actions checkout blocked. See Phase 6 evidence below.
 
 ## Implemented
 - Existing 0.3.0 catalog, inventory, FEFO, POS/refunds, procurement, CRM and partial finance preserved; default BR-MAIN records keep IDs/history.
@@ -69,3 +69,6 @@ Updated: 2026-12-29
 - New packages/core/lib/connected_read.dart and scripts/smoke_connected_read.dart strict retail/inventory/customer-order records and explicit scoped filters. Connected UI source supports customer order history and scoped inventory read for branch roles. No checkout/mutations or clinical action enabled; Flutter compile/launch unverified.
 - Expanded .github/workflows/local-verification.yml into separate Dart, Flutter, database, transactional and security jobs. Added Python CI actual-connection reservation, real Auth/REST customer-order and limited public-source scan scripts. Scripts unexecuted locally; CI conclusions pending. No hosted changes/deployment. See docs/testing/phase6-milestone.md and docs/testing/end-to-end-results.md.
 - Next: inspect CI run and genuine failures; verify actual clean migrations, RLS and distinct identity REST, concurrency, Flutter before enabling connected transactions. Full supplier/payment/checkout, pharmacist, rider, Firebase and OrientRx-LM pending.
+- Remote Phase 6 source checkpoint verified on development/phase-6: 9ea72b478fe09b2f60ff6c341f6c45853cb54221db7d54f3e28d69f1eca27598. All 22 expected changed paths returned; eight source/config/status samples matched bytes. Draft PR #1 https://github.com/Ir786106/Orient-Plus-Pharmacy/pull/1 (unmerged, main unchanged).
+- Actual CI run https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52581861990: five jobs failed at actions/checkout@v4 (Dart, Flutter admin, Flutter customer, database, security); transactional skipped because database dependency failed. Logs show `fatal: couldn't find remote ref 9ea72b478fe09b2f60ff6c341f6c45853cb54221db7d54f3e28d69f1eca27598`, exit 128, after repeated checkout attempts. No SDK install, tests or migrations executed on CI. Connector readback succeeded, runner Git transport did not. No safe fix proven; restore normal Git clone/fetch or reconcile commit visibility before retry. No test disabled or branch protection bypassed.
+
