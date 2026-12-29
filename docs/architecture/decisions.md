@@ -11,3 +11,9 @@
 - ADR-008: Admin OperationsRepository is a typed in-memory simulation; immutable snapshot and provenance enforce demo FEFO, Rx blocking, idempotency and reason-coded quarantine. No real payment, cross-app consistency or production authorization. Postgres remains the future authoritative ledger.
 - ADR-009: Branch scope added to the existing inventory ledger rather than separate stock ledgers; legacy sales/PO remain on BR-MAIN. Transfers use one batch per request with separate approval, explicit in-transit and idempotent receipts. Real server transaction is mandatory.
 - ADR-010: Fixed deny-by-default mock role policy and synthetic owner/approver personas; never confuse with actual identity. Clinical review requires qualified pharmacist independently of administrator role.
+
+- ADR-011: Versioned local SQL migrations with deny-by-default RLS, private authorization helpers and transactional actor-bound request idempotency. Source preparation is not runtime validation.
+- ADR-012: Separate connected_main.dart entry points avoid silent mock fallback; default synthetic app remains unchanged. Order Rx fulfillment disabled until qualified verification and storage are validated.
+
+- ADR-013: Preserve six initial SQL migrations; use additive 00700 corrective migration for stricter cross-entity integrity and restrictive prescription Storage policies. Runtime behavior remains unverified.
+- ADR-014: Local-only test scripts require explicit disposable confirmation, loopback verification and local Docker context; no automatic reset, remote link, or deployment. Separate real-connection test commits unique synthetic fixtures, retained without deleting existing data. CI is PR/manual, no hosted resources.

@@ -1,0 +1,7 @@
+# RLS and protected writes
+All 42 public tables declare RLS. Identity, inventory, transfer, sale, procurement, settings and audit writes exposed only through narrowly scoped RPCs; absence of a policy/grant is deny-by-default. Own address insert and own notification preferences/read receipts are explicitly scoped by auth.uid(). Retail visibility requires explicit opt-in; no anonymous table grants. Staff scope uses active membership and role assignments, not client claims. Clinical read additionally requires assigned active reviewer and qualified pharmacist.
+
+Internal app_private schema is not exposed in API config; only RLS helpers have authenticated execute. Security definer functions use empty search path and explicit schema-qualified relations. Public RPCs revoke default PUBLIC/anon execute then grant authenticated. Audit has no ordinary insert/update/delete grant, no raw prescription or credentials. Server-generated correlation IDs use request keys. Audit of failed actions and immutable offsite provider retention pending.
+Official reference: https://supabase.com/docs/guides/database/postgres/row-level-security and https://supabase.com/docs/guides/storage/security/access-control.
+
+IMPORTANT: static declarations do not establish effective RLS. Run pgTAP as simulated authenticated identities on clean local stack, negative tests, API-level JWT checks, role revocation, storage direct-object and concurrency tests before enabling integration.

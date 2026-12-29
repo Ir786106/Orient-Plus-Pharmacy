@@ -5,6 +5,8 @@ publish_to: none
 environment:
   sdk: '>=3.7.0 <4.0.0'
 dependencies:
+  orient_data_access:
+    path: ../../packages/data_access
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.6.1

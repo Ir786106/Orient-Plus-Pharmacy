@@ -34,3 +34,20 @@ Detailed per-ID rows, nonfunctional requirements and figure inspection remain di
 | Inventory branch transfer / reservations | smoke_phase4.dart + smoke_operations.dart | Single-batch workflow, conservation/idempotency; server atomicity pending |
 | Attendance, notifications, settings, audit | smoke_phase4.dart | Core mocked behavior; persistent and advanced workflow pending |
 | Responsive/accessible admin | admin test sources | Flutter execution blocked; not verified |
+
+## Phase 5 backend foundation
+| Requirement | Evidence | State |
+|---|---|---|
+| BR-08/09 FR-01/14 identity/RLS | 00100, 00500 SQL; pgTAP source | Auth/RLS runtime unverified |
+| BR-01/05 FR-08–10 transactional stock/procurement/POS | 00200, 00300, 00600 SQL | Source only; concurrency tests pending |
+| BR-03 FR-02/05/06/07 ordering | 00400 SQL and backend contracts | Source and Dart contract tested; database blocked |
+| BR-02/14/16 clinical privacy | 00500 SQL, private bucket | Read gate source; upload/verification blocked |
+| BR-11/12 AI research | Draft/model/job/evidence SQL | Data contracts only; model not trained |
+
+## Phase 5B verification traceability
+| Requirement | Evidence | State |
+|---|---|---|
+| BR-08/09 FR-01/14 | 00700 security integrity; 28 security pgTAP assertions | Source reviewed; no actual RLS/real Auth execution |
+| BR-01/05 FR-08-10 | 15 additional procurement assertions + actual-connection reservation script | Prepared only; PostgreSQL unavailable |
+| BR-02/14/16 | Restrictive private Storage guard, qualified reviewer/revocation checks | SQL source only; upload, hashing and signed access pending |
+| FR-13/15, MED-17/18 | 181 domain checks rerun, 38 formatted, local CI source | Domain checks passed; Flutter and DB runtime blocked |

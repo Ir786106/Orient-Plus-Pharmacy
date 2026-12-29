@@ -1,0 +1,4 @@
+# Credential and release safety
+The client is configured by explicit run mode, endpoint and publishable key; never embed a service-role token, password, secret or Firebase admin credential. Root and app .env.example files are placeholders. Local Docker/Flutter permissions must be provisioned through approved normal access; no ACL bypass. Remote Supabase ref is existing feehndzwsyiqycbyzuix; it has not been linked or changed. No GitHub publication in this milestone.
+
+Before production: qualified Pakistani pharmacy professional and legal compliance review of licensing, permitted categories, record retention, private prescription handling, storage/cold chain, pharmacist authorization, dispensing and delivery procedures, privacy/consent. This is a review checklist, not a legal determination. Backup and restore drills with synthetic snapshots, migration rollback strategy and audit/incident procedures must be approved. No clinical use or real transactions.

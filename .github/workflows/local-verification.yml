@@ -1,0 +1,46 @@
+name: Local development verification
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Domain checks, formatting and static analysis
+        run: |
+          for suite in scripts/smoke*.dart; do dart "$suite" || exit 1; done
+          dart --suppress-analytics analyze packages/core/lib
+          dart format --output=none --set-exit-if-changed packages apps scripts
+          dart scripts/check_backend_sql.dart
+      - name: Flutter mock and connected source checks
+        run: |
+          for app in admin_app customer_app; do
+            (cd "apps/$app" && flutter pub get && flutter analyze && flutter test && flutter build web && flutter build web -t lib/connected_main.dart) || exit 1
+          done
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v3
+        with:
+          # Existing TOML configuration remains on the 2.x CLI family until verified.
+          version: '^2'
+      - name: Verify local-only configuration
+        run: |
+          grep -q '^project_id = "orient-plus-pharmacy-local"$' supabase/config.toml
+          test ! -e supabase/.temp/project-ref
+      - name: Start disposable stack without printing generated keys
+        run: supabase start >/dev/null
+      - name: Execute schema lint and pgTAP tests
+        run: |
+          supabase db lint --local --level error
+          supabase test db --local
+      # Hosted Supabase access tokens, deployment credentials and real data are never needed.

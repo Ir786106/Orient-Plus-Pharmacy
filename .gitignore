@@ -20,3 +20,7 @@ docs/source/
 node_modules/
 
 .npm-cache/
+
+# Supabase local CLI state (may include linked project metadata)
+supabase/.temp/
+supabase/.branches/

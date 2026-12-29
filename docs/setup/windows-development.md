@@ -1,0 +1,11 @@
+# Windows development setup (Phase 5B)
+
+Use a normal authorized developer session. This repository does not elevate privileges, change ACLs, disable endpoint protection, or route around execution restrictions.
+
+1. Install a supported Flutter SDK in a user-writable location with network access. Set `FLUTTER_ROOT` to it in the development session; `scripts/dev_common.ps1` prefers it over the historical installation. Verify `flutter doctor -v` and normal package access. See [cache diagnostics](flutter-sdk-troubleshooting.md).
+2. Start Docker Desktop using the Windows Start menu, wait until the local engine is running, and confirm `docker info` reports a server version. If Docker is not on PATH, use the supported installer/PATH configuration in your ordinary session; do not change virtualization or administrator settings without approval.
+3. Install the Supabase CLI in this project through the supported npm method with Node >=20, using `npm install --save-dev supabase@^2` (existing TOML config targets the 2.x CLI family; exact resolved version and compatibility remain to be verified). The scripts discover `node_modules/.bin/supabase.cmd` or a PATH executable. Official: https://supabase.com/docs/guides/local-development/cli/getting-started. The current npm registry request is denied, so no dependency was installed or lockfile generated.
+4. In PowerShell from the repository root run `./scripts/check_environment.ps1`, followed by `./scripts/run_regression_tests.ps1`. Both return nonzero when prerequisites fail. See [local Supabase](local-supabase.md).
+5. Run `./scripts/run_flutter_checks.ps1` when Flutter is healthy. It verifies both apps including the explicit connected source build. Never use production service keys as Dart defines.
+
+Phase 5B observed: Dart 3.13.2 and Node v26.5.0; Flutter path exists but cache open is denied, no visible running Flutter process. Docker Desktop data directory exists, but executable not located on current PATH or standard installation, neither expected local pipe accessible. Supabase, Firebase and psql not found on PATH. Flutter and Docker are not operational in this execution context. No ACL changes or privilege escalation attempted. Two stalled environment command sessions were stopped without changing application files.

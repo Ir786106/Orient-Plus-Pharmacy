@@ -25,3 +25,9 @@ Supplier/PO, inventory-linked receiving/returns, CRM and ledger reporting implem
 
 ## Workforce / multi-branch / administration (0.4.0)
 Domain and frontend source delivered in partial milestone. Existing regression 94/94 and 67 new checks passed. Complete rich workflow gaps and authenticated server enforcement; compile and visual tests remain required before Phase 4 acceptance.
+
+## Phase 5 backend foundation (0.5.0 partial)
+SQL sources and opt-in connected UI/repository contracts prepared; 181 domain checks pass. Acceptance requires local migration execution, negative RLS/concurrency/API tests, actual authentication and Flutter verification before further connected operations. Production remains gated.
+
+## Phase 5B activation (0.5.1 partial)
+Regression and source hardening completed, 84 DB assertions and actual-connection test prepared. Environment blocks local startup and Flutter execution. Exit gate remains all local migrations, pgTAP and distinct-identity API/RLS, Auth, concurrency and Flutter tests/builds. Phase 6: only after those gates, verified transactional business integration (order quotes, returns, invoice/COD, selected admin and customer workflows). No production deployment.

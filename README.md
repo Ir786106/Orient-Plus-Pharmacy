@@ -8,11 +8,11 @@ A modular pharmacy operations and online delivery platform designed for Pakistan
 
 | Milestone | Status |
 |---|---|
-| Current development version | 0.4.0 — partial Phase 4 |
-| Domain smoke checks | 161/161 passed on 2026-12-29 |
+| Current development version | 0.5.0 — partial Phase 5 |
+| Domain smoke checks | 181/181 passed on 2026-12-29 |
 | Core Dart static analysis | Passed |
 | Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
-| Backend / Firebase / OrientRx-LM | Planned; not connected or trained |
+| Backend / Firebase / OrientRx-LM | SQL and adapter source prepared; not connected or trained |
 
 This repository contains a **synthetic, in-memory development prototype**. It is not ready for real dispensing, online payments, authentication, clinical use or production deployment. All demonstration records reset when the application restarts.
 
@@ -51,6 +51,7 @@ docs/
   architecture/        Architecture and integration plans
   requirements/        Requirement traceability
   testing/             Executed test reports and blockers
+supabase/              Local-only SQL migrations and tests
 scripts/               Standalone domain smoke checks
 .env.example           Public configuration placeholders only
 PROJECT_STATUS.md      Current milestone and limitations
@@ -58,7 +59,7 @@ DEVELOPMENT_ROADMAP.md  Phased development plan
 CHANGELOG.md           Development history
 ```
 
-Planned pharmacist/rider, Supabase and AI directories are not yet populated with executable implementations; Git does not track empty directories.
+Pharmacist/rider and AI application implementations remain planned. Supabase contains unexecuted migration/test sources; Git does not track empty directories.
 
 ## Local development
 
@@ -99,7 +100,8 @@ dart analyze packages/core/lib
 | Procurement | 34/34 |
 | CRM and financial calculations | 25/25 |
 | Workforce and administration | 67/67 |
-| **Total** | **161/161** |
+| Backend contracts | 20/20 |
+| **Total** | **181/181** |
 
 These are domain checks, not Flutter UI tests or production integration tests. See the [Phase 4 verification report](docs/testing/phase4-milestone.md).
 
@@ -129,3 +131,25 @@ The main branch retains existing medicine, inventory, POS and purchasing records
 ## Next milestone
 
 Resolve Flutter environment blockers, complete UI verification and remaining Phase 4 workflows, then implement local Supabase migrations, authentication, RLS and transactional inventory. Continue customer, pharmacist, rider, Firebase and isolated OrientRx-LM development incrementally.
+
+## Phase 5 backend development
+New local-only Supabase SQL and configuration under supabase/; seven migrations, 84 unexecuted pgTAP assertions. No live Supabase connection or migration. See [backend setup](docs/architecture/backend-foundation.md), [database schema](docs/architecture/database-schema.md), [RLS](docs/security/rls-policies.md) and [Phase 5 test evidence](docs/testing/phase5-milestone.md). Optional connected_main.dart entry points are source-only until Flutter and local backend tests succeed; the default app remains mock.
+Run dart run scripts/smoke_backend.dart (20 backend contract checks; 181 total with earlier suites) and dart run scripts/check_backend_sql.dart (static structure only).
+
+
+## Phase 5B local verification
+
+Use the [Windows setup guide](docs/setup/windows-development.md), [Flutter troubleshooting](docs/setup/flutter-sdk-troubleshooting.md) and [local Supabase guide](docs/setup/local-supabase.md). Run from repo root in an authorized PowerShell developer session:
+
+```powershell
+./scripts/check_environment.ps1
+./scripts/run_regression_tests.ps1
+./scripts/start_local_backend.ps1 -ConfirmDisposableLocal
+./scripts/verify_database.ps1 -ConfirmDisposableLocal
+./scripts/test_inventory_concurrency.ps1 -ConfirmDisposableLocal
+./scripts/run_flutter_checks.ps1
+```
+
+Local scripts refuse linked projects and unrecognized Docker endpoints. The concurrency test retains only unique synthetic fixtures in a disposable local database. The explicit connected launch scripts require a local publishable key and pgTAP to pass first; they are not full business UIs. No automatic reset or deployment.
+
+Current evidence: [Phase 5B report](docs/testing/phase5b-milestone.md), [DB runtime results](docs/testing/database-runtime-results.md), [source security audit](docs/security/database-security-audit.md), [connected verification](docs/testing/connected-app-verification.md). 181/181 domain checks re-executed; seven SQL migration sources, 42 declared RLS tables, 84 database assertions prepared but not executed. Flutter cache, Docker and CLI/network remain blockers. CI workflow is source only, not run. No hosted credentials required for these checks.

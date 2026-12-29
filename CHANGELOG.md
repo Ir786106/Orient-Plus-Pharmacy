@@ -1,4 +1,15 @@
 # Changelog
+## 0.5.1 - 2026-12-29 (partial activation milestone)
+- Added corrective SQL integrity/Storage policy migration, 43 additional pgTAP scenarios, separate-connection concurrency test, PowerShell diagnostics/setup/test/launch scripts and local-only CI workflow.
+- Re-executed 181 domain checks; core analyzer and Dart formatter exit 0. Seven SQL sources pass static structure check only; 84 database assertions remain unexecuted. No Flutter or local DB runtime due to execution restrictions and unavailable tooling.
+- Updated Windows setup, security audit, verification evidence, traceability and roadmap. No hosted changes, production deployment or remote push.
+
+## 0.5.0 - 2026-12-29 (partial development foundation)
+- Added six PostgreSQL migration sources and local synthetic fixtures; scoped authorization, inventory/transfer, order/clinical gate, administration, procurement and POS foundations.
+- Added optional Supabase SDK gateway and connected app entry points, explicit environment configuration and 20 backend contract checks.
+- Regression baseline 161/161; 181 total domain checks passed. Static SQL structure check passed; all 41 database assertions, migrations and Flutter UI verification unexecuted/blocked.
+- No hosted Supabase changes, remote push or deployment.
+
 ## 0.4.0 - 2026-12-29 (development milestone)
 - Added branch-scoped demo role policy, workforce/branch registry, reservation-aware single-ledger transfers, attendance/leave, generic notifications, organization settings and append-only audit.
 - Added eight admin route sources, dashboard counts, legacy controller checks and audit hooks; admin clinical-review access denied.
@@ -23,3 +34,4 @@
 - Added shared Flutter Material 3 foundation, synthetic catalog, adaptive admin/customer routes, initial dashboard and customer cart.
 - Added provisional requirements traceability, roadmap, architecture decisions and public configuration template.
 - No remote push, live data integration, clinical AI training or production deployment performed.
+
