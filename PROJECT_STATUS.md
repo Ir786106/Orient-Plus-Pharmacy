@@ -2,7 +2,7 @@
 Updated: 2026-12-29
 
 ## Current milestone
-0.4.0 development milestone — user Phase 4 workforce / multi-branch / administration. Domain implementation and admin frontend source added; Phase 4 acceptance remains partial pending Flutter QA, deeper features and production integration.
+0.4.0 development milestone - user Phase 4 workforce / multi-branch / administration. Domain implementation and admin frontend source added; Phase 4 acceptance remains partial pending Flutter QA, deeper features and production integration.
 
 ## Implemented
 - Existing 0.3.0 catalog, inventory, FEFO, POS/refunds, procurement, CRM and partial finance preserved; default BR-MAIN records keep IDs/history.
@@ -38,3 +38,9 @@ Updated: 2026-12-29
 - Reviewed the untracked file list and common credential signatures; no matching secret signatures were detected. This is a limited scan, not a comprehensive security audit.
 - git ls-remote --symref origin HEAD failed (exit 128: getaddrinfo() thread failed to start); remote history was not verified.
 - git add failed: Unable to create .git/index.lock: Permission denied. No commit or push occurred. Git metadata was not modified outside the authorized sandbox. Resume after normal Git write/network access is restored; inspect remote history first, never force-push.
+
+## GitHub publication completed (2026-12-29)
+- Authorized GitHub connector confirmed repository write permissions and an empty main branch. Created the README initial commit and published all 55 Git-trackable project files on main with a normal non-force ref update.
+- Source publication commit: 4b0831d2a3e37cc316d29ac0a26b5f8243fc6fd4f7a25456b56399c792d751d0
+- Verified remote commit file list and byte-for-byte readback of README, admin main, stock transfer core, Phase 4 smoke script and project status.
+- Local Git CLI index and network restrictions remain; the local working tree has not been staged or synchronized with the remote commit. No live database or production deployment was performed.
