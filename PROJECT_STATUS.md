@@ -2,7 +2,7 @@
 Updated: 2026-12-29
 
 ## Current milestone
-0.6.1 - partial Phase 6B. 236/236 local domain checks passed; Git checkout, Flutter and database runtime remain blocked. See Phase 6B evidence below.
+0.6.2 - partial Phase 6C. 236/236 domain checks and five native packaging fixture tests passed; native compilation, database and Git transport pending.
 
 ## Implemented
 - Existing 0.3.0 catalog, inventory, FEFO, POS/refunds, procurement, CRM and partial finance preserved; default BR-MAIN records keep IDs/history.
@@ -79,3 +79,11 @@ Updated: 2026-12-29
 - Docker executable now discovered (29.10.2); default npipe daemon unavailable, config read denied. Firebase cmd discovered, not connected. Supabase/psql absent. Flutter lock write-open denied, version stalled then cancelled; SDK remains blocked. No security settings changed.
 - Static SQL 7 migrations, 42 declared RLS tables, 35 definer declarations; 84 planned across 3 files, 0 executed. Prepared explicit paths and manifest guard; Python locally unavailable. Auth, RLS, concurrency, Flutter builds, real checkout and administrative mutations all unverified. No clinical/rider, production, hosted database or deployment.
 - Next restore ordinary Git transport and writable Flutter SDK plus disposable local Docker/Supabase. Run all gates, then connect tested checkout and admin operations.
+- Published 0.6.1 reviewed 17-path checkpoint through authorized GitHub connector: 63e820b87f1b2e4476f974ce6b5c63542d6b821ce234f22facd16019da6c2d99 on development/phase-6. Six remote source/docs files byte-matched; all expected paths verified. Draft PR #1 remains unmerged, base main unchanged. New Actions run https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52584542123 in progress at publication verification. Local Git staging/fetch still unavailable.
+
+## Phase 6C — 0.6.2 partial (2026-12-30)
+- 236/236 domain checks rerun passed; core analysis clean. Static SQL check: 7 migrations, 42 declared RLS tables, 35 controlled definer declarations; 84 DB assertions prepared, zero executed.
+- Five Node packaging fixture tests passed (not Flutter or native artifacts). New native_build.mjs, native_brand.mjs, verify_native_artifacts.mjs, native_build.test.mjs, application-builds.yml, build guides and milestone reports. Modified app versions 0.6.2+62, ignore rules, existing checkout workflow, tracking and traceability.
+- Run 52584542123 completed: five checkout failures, transactional skipped. Log shows explicit 64-char identifier interpreted as heads/tags ref, exit 1. Local Git ls-remote getaddrinfo failure persists. Named event ref with exact event SHA equality guard prepared; no checkout recovery claim.
+- Flutter lock write-open denied. Android SDK directories detected; Java found, VS installer path absent; actual doctor/build not verified. Docker daemon/config access denied. No local Supabase runtime, migrations/Auth/RLS/concurrency or connected business mutations. No hosted changes.
+- Native scaffold generator and four-target CI use original demo main.dart, version/identity checks, test signing for Android and unsigned Windows development packages. No actual native runner generated or APK/EXE/ZIP made; no artifact download links. Dist locally contains empty manifest and installation guide only. Next restore supported runtime and exact Git checkout; build/verify all packages then complete backend gates.

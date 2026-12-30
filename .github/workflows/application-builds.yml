@@ -1,0 +1,87 @@
+name: Native demonstration builds
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/**']
+    paths: ['apps/**', 'packages/**', 'scripts/native_build.mjs', 'scripts/native_brand.mjs', 'scripts/native_build.test.mjs', 'scripts/verify_native_artifacts.mjs', '.github/workflows/application-builds.yml']
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    name: ${{ matrix.app }}-${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [admin, customer]
+        platform: [android, windows]
+        include:
+          - platform: android
+            runner: ubuntu-latest
+          - platform: windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Require immutable event revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+      - run: node --test scripts/native_build.test.mjs
+      - run: flutter doctor -v
+      - name: Build, validate and package original demo app
+        run: node scripts/native_build.mjs ${{ matrix.app }} ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrientPlus-${{ matrix.app }}-${{ matrix.platform }}-0.6.2
+          path: |
+            dist/android/*.apk
+            dist/windows/*.zip
+            dist/checksums/*.json
+            dist/checksums/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+  verify:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - name: Require immutable event revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: OrientPlus-*-0.6.2
+          path: dist
+          merge-multiple: true
+      - run: node scripts/verify_native_artifacts.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrientPlus-verified-manifest-0.6.2
+          path: dist/BUILD_MANIFEST.json
+          if-no-files-found: error

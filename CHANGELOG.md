@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.2 - 2026-12-30 (partial native build readiness)
+- Re-ran 236 domain checks; core analysis clean. Five native packaging fixture tests passed.
+- Set both app versions 0.6.2+62; added original-app native scaffold generation, icon/splash branding, Android/Windows CI, package verification and checksums.
+- Checkout now uses named event ref with exact event SHA guard. Previous CI failed at checkout; no runtime builds or database assertions executed. No hosted changes.
+
 ## 0.6.1 - 2026-12-29 (partial runtime readiness)
 - Re-ran 212 baseline checks, added 24 immutable scoped checkout draft checks; 236/236 total. Core analysis clean.
 - Added exact event checkout revision guard, explicit three nested pgTAP suites and manifest check. Prior CI runs failed before substantive checks.

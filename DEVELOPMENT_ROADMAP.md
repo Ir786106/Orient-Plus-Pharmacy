@@ -37,3 +37,6 @@ Development branch checkpoint 0.5.1 published; CI and typed read integration sou
 
 ## Phase 6B (0.6.1 partial)
 Exact event revision guard and nested DB tests prepared. 236/236 Dart local checks; checkout draft contract only. Git transport and Flutter/Docker runtime remain blocked. Next restore retrievable Git checkout and disposable backend, execute 84 assertions and real Auth/concurrency, then activate only verified order workflows. No production work.
+
+## Phase 6C — 0.6.2 (partial)
+Prepare Android/Windows native demo build pipelines and validate real packages only when Flutter can execute. Five fixture checks plus 236 domain checks pass. Next verify retrievable exact Git revision, Flutter/Android/Windows builds and artifacts; then local Supabase migrations, pgTAP, Auth/RLS/concurrency before enabling real checkout.

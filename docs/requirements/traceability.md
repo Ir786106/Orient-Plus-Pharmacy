@@ -66,3 +66,10 @@ Detailed per-ID rows, nonfunctional requirements and figure inspection remain di
 | BR-03 FR-02/05/06/07 | checkout_draft.dart, smoke_checkout_draft.dart | 24 local assertions; no mutation/quote enabled |
 | BR-08/09 FR-01/14 | explicit nested suites and manifest | 84 planned, 0 executed |
 | MED-17/18 | exact event revision guard | Source only; prior checkout failures unresolved |
+
+## Phase 6C
+| Requirement | Evidence | Status |
+|---|---|---|
+| Platform builds and distribution | native_build.mjs, native_brand.mjs, application-builds.yml | Source prepared; five fixture tests passed; no APK/EXE generated |
+| Artifact verification | verify_native_artifacts.mjs | Fixture checksum/identity tests; actual metadata pending |
+| MED-17/18 | Named event ref + exact immutable guard | Previous CI failed; new runtime pending |

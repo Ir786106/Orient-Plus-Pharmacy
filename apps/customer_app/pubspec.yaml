@@ -1,6 +1,6 @@
 name: orient_customer_app
 description: Orient Plus Pharmacy customer application.
-version: 0.1.0+1
+version: 0.6.2+62
 publish_to: none
 environment:
   sdk: '>=3.7.0 <4.0.0'

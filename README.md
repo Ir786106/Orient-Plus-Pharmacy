@@ -8,8 +8,8 @@ A modular pharmacy operations and online delivery platform designed for Pakistan
 
 | Milestone | Status |
 |---|---|
-| Current development version | 0.6.1 - partial Phase 6B |
-| Domain smoke checks | 236/236 passed on 2026-12-29 |
+| Current development version | 0.6.2 - partial Phase 6C |
+| Domain smoke checks | 236/236 passed on 2026-12-30 |
 | Core Dart static analysis | Passed |
 | Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
 | Backend / Firebase / OrientRx-LM | SQL and adapter source prepared; not connected or trained |
@@ -166,3 +166,6 @@ Phase 6 source commit `9ea72b478fe09b2f60ff6c341f6c45853cb54221db7d54f3e28d69f1e
 
 ## Phase 6B runtime checkpoint
 24 checkout draft checks added; cart preparation is not an enabled connected checkout. Exact revision guard and explicit database test manifest prepared. GitHub Actions runs 52581861990 and 52582369131 failed at checkout. The local Windows Flutter cache and Docker daemon remain blocked. All 84 database assertions are unexecuted. See docs/testing/phase6b-milestone.md and docs/development/git-checkout-recovery.md.
+
+## Native demo application builds (0.6.2)
+Native scaffolding generation and build workflow prepared for Android customer/admin and Windows customer/admin. The default app entry point stays synthetic; no production signing. Five Node packaging fixture checks pass, but no real APK or portable ZIP produced locally. See docs/build/android-build-guide.md, docs/build/windows-build-guide.md and docs/build/distribution-guide.md. GitHub Actions run 52584542123 failed at checkout; named event ref and strict immutable source verification prepared.
