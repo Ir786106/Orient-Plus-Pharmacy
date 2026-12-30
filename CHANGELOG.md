@@ -50,4 +50,4 @@
 - Added provisional requirements traceability, roadmap, architecture decisions and public configuration template.
 - No remote push, live data integration, clinical AI training or production deployment performed.
 
-
+Phase 6C corrective checkpoint: confirmed CI SHA-1/SHA-256 mismatch; added matching-format Git fetch with immutable event verification. Isolated fixture passed; no remote runtime success claimed.

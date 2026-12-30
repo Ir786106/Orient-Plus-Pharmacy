@@ -25,14 +25,27 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: false
-      - name: Require immutable event revision
+      - name: Fetch event with matching Git object format
         shell: bash
         run: |
           set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          actual="$(git rev-parse FETCH_HEAD)"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          test "$actual" = "$GITHUB_SHA"
+          git checkout --detach "$actual"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
@@ -65,12 +78,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: false
-      - name: Require immutable event revision
-        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          actual="$(git rev-parse FETCH_HEAD)"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          test "$actual" = "$GITHUB_SHA"
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
