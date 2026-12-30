@@ -13,3 +13,6 @@ One separate real-connection inventory concurrency script prepared, not executed
 
 ## Phase 6B
 Docker CLI 29.10.2 visible, but daemon pipe missing and local configuration access denied. Supabase and psql absent. No database execution. All seven migration files preserved; three nested test plans independently inspected (84 assertions). Explicit suite paths prepared for CI and PowerShell; none run. Actual migration, RLS, Auth and concurrency counts remain zero.
+
+## First successful disposable CI database execution (2026-12-30)
+Commit 0ec71f5d2771023df4acce3d3ea979e67e49e3c541dcd3c1a8e220e8c55a2b4f, CI run 52748478079, database job 163259145871: exact SHA256 checkout passed; local Supabase CLI installed, unlinked local config verified, all seven migrations observed applying in order. Schema lint: No schema errors found. pgTAP output: Tests=41 Result PASS; Tests=28 Result PASS; Tests=15 Result PASS. Total executed and passed: 84/84. Distinct authenticated and actual overlapping transaction integration test job is separate and still pending at this observation. No hosted data, credentials or production deployment. These results verify the tested source revision, not the blocked local Windows environment.

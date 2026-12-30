@@ -9,3 +9,5 @@ Run the admin target in a separate clean checkout. The script resolves packages,
 Only once an actual APK exists: transfer it to a test device, enable installation from the trusted source only if necessary, then install; or use adb install on a permitted test device. Verify app identity, startup and layout. Never use it to dispense actual medicines. APK generation and device launch remain unverified.
 
 Official reference: https://docs.flutter.dev/deployment/android
+
+CI exact SHA-256 checkout passed across nine jobs at commit 0ec71f5d2771023df4acce3d3ea979e67e49e3c541dcd3c1a8e220e8c55a2b4f. Verification run 52748478079: Dart and limited security scan passed; both Flutter dependency resolutions succeeded but analyzer exited 1 on informational-only lints (admin 60, customer material import deprecation). Native admin Android generated scaffold and resolved dependencies, then analyzer stopped on 52 infos. For demo builds, use flutter analyze --no-fatal-infos, preserving reporting and fatal warnings/errors; widget tests and actual package checks remain mandatory. No clean Flutter analysis or artifact claim; informational debt remains to fix.

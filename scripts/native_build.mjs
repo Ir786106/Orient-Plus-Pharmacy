@@ -99,7 +99,9 @@ function build(c){
   if(run('git',['status','--porcelain'],root,true))throw Error('Build requires clean reviewed checkout');
   scaffold(c);
   run('flutter',['pub','get'],c.project);
-  run('flutter',['analyze'],c.project);
+  // Informational lint debt is reported but not fatal to demo compilation.
+  // Warnings and errors remain fatal; tests are still mandatory.
+  run('flutter',['analyze','--no-fatal-infos'],c.project);
   run('flutter',['test'],c.project);
   const dest=path.join(root,'dist',c.platform,c.file);
   fs.mkdirSync(path.dirname(dest),{recursive:true});

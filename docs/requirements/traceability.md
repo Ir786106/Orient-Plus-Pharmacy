@@ -73,3 +73,5 @@ Detailed per-ID rows, nonfunctional requirements and figure inspection remain di
 | Platform builds and distribution | native_build.mjs, native_brand.mjs, application-builds.yml | Source prepared; five fixture tests passed; no APK/EXE generated |
 | Artifact verification | verify_native_artifacts.mjs | Fixture checksum/identity tests; actual metadata pending |
 | MED-17/18 | Named event ref + exact immutable guard | Previous CI failed; new runtime pending |
+
+Phase 6C execution evidence: 84/84 pgTAP assertions passed against a disposable CI Supabase stack at 0ec71f5, all seven migrations applied, schema lint clean. Actual Auth and separate connections pending; no connected mutations enabled.
