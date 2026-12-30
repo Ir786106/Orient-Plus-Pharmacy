@@ -7,17 +7,16 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {brandNativeRunner} from './native_brand.mjs';
 
-export const version = '0.6.2';
-export const buildNumber = '62';
+export const version = '0.7.0';
+export const buildNumber = '70';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const apps = {
-  admin: {name:'orient_admin_app',label:'Orient Plus Admin (Demo)',role:'Admin'},
-  customer: {name:'orient_customer_app',label:'Orient Plus Customer (Demo)',role:'Customer'},
+  unified: {name:'orient_plus_app',label:'Orient Plus Pharmacy (Demo)'},
 };
 export function config(app, platform) {
   if (!Object.hasOwn(apps,app) || !['android','windows'].includes(platform)) throw Error('Unsupported build target');
-  const a=apps[app], stem='OrientPlus-'+a.role;
-  return {...a, app, platform, project:path.join(root,'apps',app+'_app'),
+  const a=apps[app], stem='OrientPlus-Pharmacy';
+  return {...a, app, platform, project:path.join(root,'apps','orient_plus_app'),
     id:'pk.orientpluspharmacy.'+a.name,
     file:platform==='android'?stem+'-v'+version+'-debug.apk':stem+'-Windows-v'+version+'.zip'};
 }

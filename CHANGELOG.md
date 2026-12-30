@@ -57,3 +57,9 @@ CI exact SHA-256 checkout passed across nine jobs at commit 0ec71f5d2771023df4ac
 Admin widget verification on d90965d: three passed, two failed (run 52749277016 job 163261836988). Purchase navigation finder matched duplicate text; POS complete button was below 1280x900 viewport and tap did not hit. Corrected navigation test to verify actual route class and OrientPage title/subtitle, and POS test to use centered Scrollable.ensureVisible, settle layout, assert hit-testable before tapping, and retain real receipt confirmation. No tests removed or disabled. Both test files formatted; actual corrected Flutter tests pending next CI. No new backend writes.
 
 Connected web compile on d90965d: default customer demo web build succeeded; connected_main.dart failed at SupabaseGateway .match(equals), nullable Map<String,Object?> not assignable to Map<String,Object>. Added validatedEqualityFilters in shared core; rejects null/blank predicates, returns immutable non-null map, preserving filters. Gateway now passes validated map. Five new regression checks pass; full standalone suite rerun 241/241, core analysis clean, static SQL unchanged. Both corrected admin widget tests were published at 3192885; this checkpoint includes them. Real connected build and admin artifact verification are still pending; no clinical or payment mutations enabled.
+
+## 0.7.0 - Unified app development (partial)
+- One distribution app; reused role-specific legacy feature libraries and responsive shared shell.
+- Centralized mock scope and connected RLS-visible workspace resolver, 52 new checks.
+- Unified native packaging and CI web target; original README brand graphics.
+- No production or connected transaction acceptance; runtime verification pending.

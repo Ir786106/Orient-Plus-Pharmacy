@@ -17,3 +17,5 @@ The user authorizes routine reviewed source commits and non-force pushes to the 
 Phase 6B: all CI jobs must verify the exact event revision. Do not replace failed checkout with another revision. Explicitly run every nested SQL suite and confirm test-plan counts. CheckoutDraft is local preparation only; no connected writes enabled until runtime acceptance gates pass.
 
 Phase 6C: native distributions must come from original app code, default synthetic demo entry point, actual platform builds and verified package contents. Do not publish APK/EXE or signing material in source history. Every CI job may check out the named event ref only if actual HEAD exactly equals the intended event SHA; fail closed otherwise.
+
+Phase 7: sole new distribution target apps/orient_plus_app; preserve legacy feature sources/tests until safe migration. Default synthetic demo only. Explicit local/remote mode uses Supabase Auth and server-visible assignments, never mock fallback. A verified synthetic prerelease may publish real artifacts with exact-source and checksum checks; no production or hosted migrations.

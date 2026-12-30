@@ -9,6 +9,7 @@ import 'package:orient_core/system_admin.dart';
 
 import 'operations_state.dart';
 
+final legacyActorSwitcherProvider = Provider<bool>((ref) => true);
 final demoActors = [
   Actor('DEMO-OWNER', StaffRole.owner, []),
   Actor('DEMO-APPROVER', StaffRole.superAdmin, []),
@@ -38,6 +39,7 @@ class Administration {
   late final SettingsRepository settings;
   late final notices = NoticeCenter(policy);
   void refreshNotices(Actor a) {
+    if (!policy.allows(a, Permission.audit)) return;
     for (final event in audit.events(a)) {
       final category = switch (event.module) {
         'transfers' => NoticeCategory.transfer,

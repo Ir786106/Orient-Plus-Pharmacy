@@ -40,3 +40,10 @@ Exact event revision guard and nested DB tests prepared. 236/236 Dart local chec
 
 ## Phase 6C — 0.6.2 (partial)
 Prepare Android/Windows native demo build pipelines and validate real packages only when Flutter can execute. Five fixture checks plus 236 domain checks pass. Next verify retrievable exact Git revision, Flutter/Android/Windows builds and artifacts; then local Supabase migrations, pgTAP, Auth/RLS/concurrency before enabling real checkout.
+
+## Phase 7 - unified application
+- [x] One distribution bootstrap and reusable demo role workspaces.
+- [x] Typed server-visible role resolver; 293 local domain checks.
+- [ ] Exact-revision Flutter/widget/native/web CI, device install and desktop launch.
+- [ ] Real role-session integration, onboarding, scoped staff workflows and secure clinical/rider workflows.
+- [ ] Verified synthetic development prerelease with actual binaries; production compliance/signing remain separate gates.

@@ -1,0 +1,27 @@
+name: orient_plus_app
+description: Unified Orient Plus Pharmacy application.
+version: 0.7.0+70
+publish_to: none
+environment:
+  sdk: '>=3.7.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.8.1
+  orient_core:
+    path: ../../packages/core
+  orient_design_system:
+    path: ../../packages/design_system
+  orient_data_access:
+    path: ../../packages/data_access
+  orient_admin_app:
+    path: ../admin_app
+  orient_customer_app:
+    path: ../customer_app
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true

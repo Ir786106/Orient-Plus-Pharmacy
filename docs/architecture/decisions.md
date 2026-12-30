@@ -20,3 +20,5 @@
 
 - ADR-015: Public repository sync is authorized for reviewed non-force source commits; partial milestones use development branch and draft review. No production deployment or hosted migration. Actual CI and publication evidence recorded separately.
 - ADR-016: Typed connected read contracts reject malformed/cross-scope rows; RLS remains authoritative, mock entry points untouched. No mutation forms until runtime security and transaction gates pass.
+
+- ADR-017 (supersedes ADR-001 distribution and ADR-012 entry-point separation for new app): one unified installable Flutter app with explicit environment bootstrap; legacy packages retained as reusable feature source and regression targets. Demo role switching isolates state; connected scopes use RLS-visible assignments, not client selections.

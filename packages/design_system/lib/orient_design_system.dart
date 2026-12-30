@@ -86,12 +86,14 @@ class OrientShell extends StatelessWidget {
     required this.onSelect,
     required this.child,
     required this.onToggleTheme,
+    this.onExit,
   });
   final List<OrientNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final Widget child;
   final VoidCallback onToggleTheme;
+  final VoidCallback? onExit;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -108,6 +110,12 @@ class OrientShell extends StatelessWidget {
               tooltip: 'Toggle light or dark theme',
               icon: const Icon(Icons.contrast),
             ),
+            if (onExit != null)
+              IconButton(
+                onPressed: onExit,
+                tooltip: 'Exit workspace',
+                icon: const Icon(Icons.logout),
+              ),
             const SizedBox(width: 8),
           ],
         ),

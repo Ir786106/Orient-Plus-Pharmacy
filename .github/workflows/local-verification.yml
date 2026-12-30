@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [admin_app, customer_app]
+        app: [admin_app, customer_app, orient_plus_app]
     steps:
       - name: Fetch event with matching Git object format
         shell: bash
@@ -86,7 +86,7 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
           flutter build web
-          flutter build web -t lib/connected_main.dart
+          if test -f lib/connected_main.dart; then flutter build web -t lib/connected_main.dart; fi
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 30

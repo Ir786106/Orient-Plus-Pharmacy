@@ -7,29 +7,29 @@ import {config,assertApkMetadata,describeArtifact,runtimeEntries,verifyRuntime} 
 import {verifyManifest} from './verify_native_artifacts.mjs';
 
 const revision='a'.repeat(40); // synthetic fixture, not a Git commit
-test('four distinct native output names and app IDs',()=>{
-  const targets=['admin','customer'].flatMap(a=>['android','windows'].map(p=>config(a,p)));
-  assert.equal(new Set(targets.map(x=>x.file)).size,4);
-  assert.notEqual(targets[0].id,targets[2].id);
+test('one unified app identity and two native output names',()=>{
+  const targets=['unified'].flatMap(a=>['android','windows'].map(p=>config(a,p)));
+  assert.equal(new Set(targets.map(x=>x.file)).size,2);
+  assert.equal(targets[0].id,targets[1].id);
   assert.throws(()=>config('rider','android'));
-  assert.throws(()=>config('admin','web'));
+  assert.throws(()=>config('unified','web'));
 });
 test('APK metadata rejects wrong ID, version, label and non-debug',()=>{
-  const c=config('admin','android');
-  const good="package: name='"+c.id+"' versionCode='62' versionName='0.6.2'\napplication-label:'"+c.label+"'\napplication-debuggable";
+  const c=config('unified','android');
+  const good="package: name='"+c.id+"' versionCode='70' versionName='0.7.0'\napplication-label:'"+c.label+"'\napplication-debuggable";
   assert.doesNotThrow(()=>assertApkMetadata(good,c));
-  for(const bad of [good.replace(c.id,'other'),good.replace("'62'","'1'"),good.replace('0.6.2','0.1.0'),good.replace(c.label,'other'),good.replace('application-debuggable','')])
+  for(const bad of [good.replace(c.id,'other'),good.replace("'70'","'1'"),good.replace('0.7.0','0.1.0'),good.replace(c.label,'other'),good.replace('application-debuggable','')])
     assert.throws(()=>assertApkMetadata(bad,c));
 });
 test('missing runtime is rejected; no bare EXE accepted',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'orient-test-'));
-  assert.equal(runtimeEntries(config('admin','windows')).length,4);
-  assert.throws(()=>verifyRuntime(dir,config('admin','windows')));
+  assert.equal(runtimeEntries(config('unified','windows')).length,4);
+  assert.throws(()=>verifyRuntime(dir,config('unified','windows')));
 });
 test('manifest checks exact paths, source revision, hashes, and nonempty files',()=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'orient-test-'));
   fs.mkdirSync(path.join(dir,'checksums'));
-  for(const a of ['admin','customer'])for(const p of ['android','windows']){
+  for(const a of ['unified'])for(const p of ['android','windows']){
     const c=config(a,p),file=path.join(dir,p,c.file);
     fs.mkdirSync(path.dirname(file),{recursive:true});
     // Plain text fixture only. This test does not generate an installable artifact.
@@ -37,9 +37,9 @@ test('manifest checks exact paths, source revision, hashes, and nonempty files',
     const m=describeArtifact(file,c,revision,'synthetic fixture');
     fs.writeFileSync(path.join(dir,'checksums',a+'-'+p+'.json'),JSON.stringify(m));
   }
-  assert.equal(verifyManifest(dir,revision).artifacts.length,4);
+  assert.equal(verifyManifest(dir,revision).artifacts.length,2);
   assert.throws(()=>verifyManifest(dir,'b'.repeat(40)));
-  fs.appendFileSync(path.join(dir,'android',config('admin','android').file),'altered');
+  fs.appendFileSync(path.join(dir,'android',config('unified','android').file),'altered');
   assert.throws(()=>verifyManifest(dir,revision));
 });
 import {launcherPng,launcherIco} from './native_brand.mjs';

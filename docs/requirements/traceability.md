@@ -75,3 +75,12 @@ Detailed per-ID rows, nonfunctional requirements and figure inspection remain di
 | MED-17/18 | Named event ref + exact immutable guard | Previous CI failed; new runtime pending |
 
 Phase 6C execution evidence: 84/84 pgTAP assertions passed against a disposable CI Supabase stack at 0ec71f5, all seven migrations applied, schema lint clean. Actual Auth and separate connections pending; no connected mutations enabled.
+
+## Phase 7 unified application
+| Requirement | Evidence | Status |
+|---|---|---|
+| Unified distribution | apps/orient_plus_app, native_build.mjs | Source implemented; native verification pending |
+| Role routing | workspaces.dart, smoke_workspaces.dart | 52/52 isolated checks; actual Auth role UI pending |
+| Admin/customer reuse | apps/orient_plus_app/lib/app.dart | Existing pages reused; Flutter widget CI pending |
+| Pharmacist/rider, clinical safety | Restricted empty workspaces | No real review/dispatch enabled |
+| Release and README | CI, docs/assets, README | Conceptual graphics; verified release assets pending |
