@@ -10,7 +10,16 @@
 
 ## Download application
 
-The official distribution target is **one unified Android APK and one Windows portable ZIP**. See [GitHub Actions](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/application-builds.yml) for current verified build artifacts and [Releases](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases) for published packages. Do not mistake historical v0.6.2 separate role builds for v0.7.0 unified builds. Release links are added only after real assets exist.
+**v0.7.0-demo is published** — one unified application for all synthetic roles. [Release page](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/tag/v0.7.0-demo).
+
+| Platform | Verified download | Size |
+|---|---|---:|
+| Android | [Download unified APK](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/OrientPlus-Pharmacy-v0.7.0-debug.apk) | 159,130,268 bytes |
+| Windows x64 | [Download portable ZIP](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/OrientPlus-Pharmacy-Windows-v0.7.0.zip) | 12,210,651 bytes |
+| Integrity | [SHA256SUMS.txt](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/SHA256SUMS.txt) · [Build manifest](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/BUILD_MANIFEST.json) | |
+| Release notes | [RELEASE_NOTES.md](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/RELEASE_NOTES.md) | |
+
+Release artifacts were built from exact source commit [0aa1369](https://github.com/Ir786106/Orient-Plus-Pharmacy/commit/0aa1369030eeee57f838a0261546431f69510254f41525c9a9d5cdd204a3dd14). APK uses debug/test signing; Windows portable package is unsigned. Installation/device launch not verified. No production release or store publication.
 
 ## Architecture
 
@@ -30,10 +39,14 @@ One Flutter codebase, common Material 3 design system, Riverpod scoped state and
 
 ## Verification
 
+[![Verified Phase 7 CI](https://img.shields.io/badge/Phase%207%20CI-7%2F7%20passed-0B8F75)](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52753156829) [![Native and prerelease](https://img.shields.io/badge/native%20%26%20release-4%2F4%20passed-0B8F75)](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52753156873)
+
+Verification refers to release source revision 0aa1369; Flutter informational lint debt remains.
+
 - **293/293** Dart standalone checks (241 previous + 52 new workspace checks), core analyzer clean.
-- **5/5** native packaging fixtures passed. Actual unified UI builds are pending current CI.
-- Prior Phase 6C [verification run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52750213251) all six jobs successful; [native run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52750213213) all five jobs successful. New revision requires independent verification.
-- Earlier disposable Supabase CI: seven migrations, 84 pgTAP assertions, separate-identity REST/Auth, concurrency and schema lint passed. No hosted migration performed.
+- **5/5** native packaging fixtures passed. Actual unified Flutter widget tests (5/5), web compilation, Android APK, Windows EXE/runtime ZIP and checksum verification passed at release source.
+- Prior Phase 6C [verification run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52750213251) all six jobs successful; [native run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52750213213) all five jobs successful. Phase 7 independently passed all seven verification jobs and four native/release jobs.
+- Phase 7 disposable Supabase CI: seven migrations, 84/84 pgTAP assertions, 24 actual Auth/REST checks, concurrent inventory transaction and schema lint passed. No hosted migration performed.
 
 ## Develop locally
 

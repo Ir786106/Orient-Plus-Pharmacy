@@ -47,3 +47,5 @@ Prepare Android/Windows native demo build pipelines and validate real packages o
 - [ ] Exact-revision Flutter/widget/native/web CI, device install and desktop launch.
 - [ ] Real role-session integration, onboarding, scoped staff workflows and secure clinical/rider workflows.
 - [ ] Verified synthetic development prerelease with actual binaries; production compliance/signing remain separate gates.
+
+Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds and synthetic prerelease completed. Device launch, connected full role authorization and business operations, pharmacist/rider workflows remain pending.

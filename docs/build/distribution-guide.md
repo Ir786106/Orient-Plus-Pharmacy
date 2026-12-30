@@ -1,12 +1,11 @@
-# Native artifacts — development only
-The application-builds workflow runs two Android and two Windows jobs on matching operating systems. All jobs verify git rev-parse HEAD equals the immutable event SHA before executing. Artifact uploads occur only after actual package validation; final job rehashes four artifacts against their manifest, checks version, role, mode, source revision and path, then uploads BUILD_MANIFEST.json. No production release or signing keys.
+# Native artifacts — unified development only
 
-Expected outputs (not generated yet):
-- dist/android/OrientPlus-Customer-v0.6.2-debug.apk
-- dist/android/OrientPlus-Admin-v0.6.2-debug.apk
-- dist/windows/OrientPlus-Admin-Windows-v0.6.2.zip
-- dist/windows/OrientPlus-Customer-Windows-v0.6.2.zip
-- dist/checksums/ per-job manifests and SHA-256 files
-- dist/BUILD_MANIFEST.json consolidated only after all four packages validate
+The application-builds workflow targets one Android and one Windows package for apps/orient_plus_app. Every job independently verifies exact event SHA. After actual APK/Windows build and package metadata checks, the aggregate job hashes both real artifacts and uploads BUILD_MANIFEST.json. The prerelease job additionally requires exact-revision verification workflow success and refuses an existing release.
 
-Open the actual Actions run, then Artifacts, after the corresponding successful upload. No download link until an artifact exists. Local dist is ignored by Git; no binary, key or hosted credentials published. Build output and execution status are separate. Default main.dart is synthetic demo mode; connected_main.dart remains opt-in and excluded from native distribution. No dispensing, payment or real customer data.
+Expected development outputs (not confirmed until CI passes):
+- dist/android/OrientPlus-Pharmacy-v0.7.0-debug.apk
+- dist/windows/OrientPlus-Pharmacy-Windows-v0.7.0.zip
+- dist/checksums/ per-job manifests
+- dist/BUILD_MANIFEST.json
+
+Open the actual Actions run and Artifacts after successful upload. Release assets may be linked only after confirmed publication. Local dist is excluded from Git. Default main.dart uses synthetic mode, no production credentials or real operations. Explicit connected read-only mode remains opt-in; never claim clinical or production acceptance. Historical 0.6.2 separate artifacts are not the new unified release.
