@@ -9,7 +9,7 @@ A modular pharmacy operations and online delivery platform designed for Pakistan
 | Milestone | Status |
 |---|---|
 | Current development version | 0.6.2 - partial Phase 6C |
-| Domain smoke checks | 236/236 passed on 2026-12-30 |
+| Domain smoke checks | 241/241 passed on 2026-12-30 |
 | Core Dart static analysis | Passed |
 | Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
 | Backend / Firebase / OrientRx-LM | SQL and adapter source prepared; not connected or trained |
@@ -175,3 +175,5 @@ CI recovery correction: the named-ref attempt confirmed a SHA-1 client / SHA-256
 Phase 6C CI runtime breakthrough: exact SHA256 checkout succeeded, Dart and limited security verification passed, all seven local migrations applied and 84/84 pgTAP assertions passed (run 52748478079, job 163259145871). Actual Auth/concurrency and native packages remain separate pending gates. No production connection.
 
 Verified customer preview downloads are available from https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52748478128 (tested revision 0ec71f5): Android debug artifact ID 18239422881 and Windows portable artifact ID 18239764312. Real demo builds, signature/package checks passed; not installed/launched. Admin two widget test failures under actual CI were fixed in test navigation/scroll interaction without removing assertions; next CI must verify. Separate CI real Auth/REST 24 checks and stock concurrency passed. No production release.
+
+Connected web compile on d90965d: default customer demo web build succeeded; connected_main.dart failed at SupabaseGateway .match(equals), nullable Map<String,Object?> not assignable to Map<String,Object>. Added validatedEqualityFilters in shared core; rejects null/blank predicates, returns immutable non-null map, preserving filters. Gateway now passes validated map. Five new regression checks pass; full standalone suite rerun 241/241, core analysis clean, static SQL unchanged. Both corrected admin widget tests were published at 3192885; this checkpoint includes them. Real connected build and admin artifact verification are still pending; no clinical or payment mutations enabled.

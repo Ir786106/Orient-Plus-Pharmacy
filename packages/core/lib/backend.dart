@@ -244,3 +244,17 @@ class ConnectedRepository {
         limit: 100,
       );
 }
+
+/// Supabase equality matching requires non-null values. Refuse ambiguous
+/// filters rather than removing a scope predicate or widening a query.
+Map<String, Object> validatedEqualityFilters(Map<String, Object?> filters) {
+  final result = <String, Object>{};
+  for (final entry in filters.entries) {
+    final value = entry.value;
+    if (entry.key.trim().isEmpty || value == null) {
+      throw ArgumentError('Equality filters must have non-null values');
+    }
+    result[entry.key] = value;
+  }
+  return Map.unmodifiable(result);
+}

@@ -64,7 +64,7 @@ class SupabaseGateway implements AuthGateway, BackendGateway {
     final data = await _client
         .from(table)
         .select()
-        .match(equals)
+        .match(validatedEqualityFilters(equals))
         .range(offset, offset + limit - 1);
     return data
         .map((row) => Map<String, Object?>.of(row))
