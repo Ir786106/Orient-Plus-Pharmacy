@@ -68,3 +68,7 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 
 ## Unreleased — 0.8.0 Phase 8A partial (2026-12-31)
 - Local Windows execution recovered; added provider identity transport contract and 20 new passing mock contract checks; existing 293 checks rerun, core analysis clean. No verified Firebase/Supabase dual login, payment gateway or clinical AI.
+
+
+## Unreleased — Phase 8A.3 CI/CD repair (2026-12-31)
+- Separate routine artifact builds from intentional tagged development publication. Source version read from unified pubspec, exact SHA fetch first with verified-ref fallback, artifact run-attempt isolation, checksum and version gates, existing-release no-op only for identical bytes. Added 14 release-policy fixture tests. Existing demo assets unchanged; no new release or version bump.
