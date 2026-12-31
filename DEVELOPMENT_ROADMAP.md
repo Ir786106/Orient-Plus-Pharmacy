@@ -49,3 +49,11 @@ Prepare Android/Windows native demo build pipelines and validate real packages o
 - [ ] Verified synthetic development prerelease with actual binaries; production compliance/signing remain separate gates.
 
 Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds and synthetic prerelease completed. Device launch, connected full role authorization and business operations, pharmacist/rider workflows remain pending.
+
+
+## Phase 8 recovery and payment milestone (0.8.0 target)
+- [x] Provider namespace and canonical account transport contract, local mock regression.
+- [ ] Additive identity migration, provider token verification, consent-based linking, negative RLS/RPC/storage tests and real dual-provider login.
+- [ ] Connected ordering and business operations, server-calculated totals, transactional reservation and pharmacist review before payment.
+- [ ] COD, approved Raast/bank manual verification, Safepay sandbox with signed webhooks, idempotency and reconciliation; wallet/card availability depends on confirmed merchant configuration. No production payments or fees without authorization.
+- [ ] Pharmacist/rider, FCM, OrientRx-LM scratch training and evidence-linked OCR; then UX, exact-build verification and prerelease.
