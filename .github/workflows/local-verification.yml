@@ -31,21 +31,32 @@ jobs:
           git check-ref-format "$GITHUB_REF"
           git init --object-format="$format"
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
-          actual="$(git rev-parse FETCH_HEAD)"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
           printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
-          test "$actual" = "$GITHUB_SHA"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
           git checkout --detach "$actual"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
       - name: Domain checks and analysis
         run: |
           for suite in scripts/smoke*.dart; do dart "$suite" || exit 1; done
           dart --suppress-analytics analyze packages/core/lib
           dart format --output=none --set-exit-if-changed packages apps scripts
           dart scripts/check_backend_sql.dart
+          node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs
   flutter:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -70,15 +81,23 @@ jobs:
           git check-ref-format "$GITHUB_REF"
           git init --object-format="$format"
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
-          actual="$(git rev-parse FETCH_HEAD)"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
           printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
-          test "$actual" = "$GITHUB_SHA"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
           git checkout --detach "$actual"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.2'
       - name: Dependencies, tests and both web entry points
         working-directory: apps/${{ matrix.app }}
         run: |
@@ -107,10 +126,17 @@ jobs:
           git check-ref-format "$GITHUB_REF"
           git init --object-format="$format"
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
-          actual="$(git rev-parse FETCH_HEAD)"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
           printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
-          test "$actual" = "$GITHUB_SHA"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
           git checkout --detach "$actual"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: supabase/setup-cli@v3
@@ -150,10 +176,17 @@ jobs:
           git check-ref-format "$GITHUB_REF"
           git init --object-format="$format"
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
-          actual="$(git rev-parse FETCH_HEAD)"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
           printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
-          test "$actual" = "$GITHUB_SHA"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
           git checkout --detach "$actual"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: supabase/setup-cli@v3
@@ -188,10 +221,17 @@ jobs:
           git check-ref-format "$GITHUB_REF"
           git init --object-format="$format"
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
-          actual="$(git rev-parse FETCH_HEAD)"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
           printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
-          test "$actual" = "$GITHUB_SHA"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
           git checkout --detach "$actual"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Detect common credential signatures and forbidden tracked file types
