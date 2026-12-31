@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {config,assertApkMetadata,describeArtifact,runtimeEntries,verifyRuntime} from './native_build.mjs';
+import {version,buildNumber} from './native_version.mjs';
 import {verifyManifest} from './verify_native_artifacts.mjs';
 
 const revision='a'.repeat(40); // synthetic fixture, not a Git commit
@@ -16,9 +17,9 @@ test('one unified app identity and two native output names',()=>{
 });
 test('APK metadata rejects wrong ID, version, label and non-debug',()=>{
   const c=config('unified','android');
-  const good="package: name='"+c.id+"' versionCode='70' versionName='0.7.0'\napplication-label:'"+c.label+"'\napplication-debuggable";
+  const good="package: name='"+c.id+"' versionCode='"+buildNumber+"' versionName='"+version+"'\napplication-label:'"+c.label+"'\napplication-debuggable";
   assert.doesNotThrow(()=>assertApkMetadata(good,c));
-  for(const bad of [good.replace(c.id,'other'),good.replace("'70'","'1'"),good.replace('0.7.0','0.1.0'),good.replace(c.label,'other'),good.replace('application-debuggable','')])
+  for(const bad of [good.replace(c.id,'other'),good.replace("versionCode='"+buildNumber+"'","versionCode='0'"),good.replace("versionName='"+version+"'","versionName='invalid'"),good.replace(c.label,'other'),good.replace('application-debuggable','')])
     assert.throws(()=>assertApkMetadata(bad,c));
 });
 test('missing runtime is rejected; no bare EXE accepted',()=>{
@@ -36,6 +37,7 @@ test('manifest checks exact paths, source revision, hashes, and nonempty files',
     fs.writeFileSync(file,'synthetic manifest checksum fixture');
     const m=describeArtifact(file,c,revision,'synthetic fixture');
     fs.writeFileSync(path.join(dir,'checksums',a+'-'+p+'.json'),JSON.stringify(m));
+    fs.writeFileSync(path.join(dir,'checksums',a+'-'+p+'.sha256'),m.sha256+'  '+c.file+'\n');
   }
   assert.equal(verifyManifest(dir,revision).artifacts.length,2);
   assert.throws(()=>verifyManifest(dir,'b'.repeat(40)));
