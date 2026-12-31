@@ -4,9 +4,11 @@
 
 **AI-powered pharmacy management and online delivery — one unified application for every role.**
 
-![Version](https://img.shields.io/badge/version-0.7.0--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-293%2F293-0B8F75)
+![Version](https://img.shields.io/badge/version-0.7.0--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-337%2F337-0B8F75)
 
 > Development prototype. Default build uses synthetic data. No real prescriptions, dispensing, payments or customer records. Connected read-only mode is experimental; production acceptance is not complete.
+
+![Development verification](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/local-verification.yml/badge.svg?branch=development%2Fphase-6)
 
 ## Download application
 
@@ -83,3 +85,7 @@ Deny-by-default scope, private prescription storage, transactional inventory and
 
 ### Phase 8 development (unreleased)
 The provider identity transport contract is implemented and locally tested (20/20 mock checks); actual Firebase email/password, Supabase Google, canonical mapping and linking remain pending. Planned verified payment methods: COD, approved merchant Raast QR/bank transfer, then Safepay sandbox; cards, JazzCash and Easypaisa depend on merchant support. Live payment collection is not enabled. The latest downloadable build remains the v0.7.0-demo synthetic release above.
+
+
+### Development artifacts and intentional releases
+Ordinary pushes on the development branch run verification and native demo builds; find Android APK, Windows portable ZIP, manifests and checksums in the [Actions artifacts](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/application-builds.yml). Names include application version, exact commit and run attempt. They are temporary CI artifacts, not published releases. Only a deliberately created owner demo/beta version tag can initiate the independent release workflow, after exact-source successful verification/builds, matching manifests and approved release gates. See [release guide and checklist](docs/deployment/github-release.md). The existing v0.7.0-demo download links remain valid; no new release is implied by a successful CI build.
