@@ -64,3 +64,7 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Unified native packaging and CI web target; original README brand graphics.
 - No production or connected transaction acceptance; runtime verification pending.
 - Verified Phase 7 synthetic prerelease v0.7.0-demo published from 0aa1369: actual unified debug APK and unsigned Windows runtime ZIP, checksum manifest, notes. Exact CI 7/7 verification and 4/4 native/release jobs passed. Actual web and widget tests pass; device launch and production acceptance pending.
+
+
+## Unreleased — 0.8.0 Phase 8A partial (2026-12-31)
+- Local Windows execution recovered; added provider identity transport contract and 20 new passing mock contract checks; existing 293 checks rerun, core analysis clean. No verified Firebase/Supabase dual login, payment gateway or clinical AI.
