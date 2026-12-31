@@ -79,3 +79,7 @@ Planned original scratch-trained 45–50M parameter research Transformer and cus
 ## Security and roadmap
 
 Deny-by-default scope, private prescription storage, transactional inventory and explicit clinical authorization. No production release, signing keys, patient data or hosted migrations committed. See [status](PROJECT_STATUS.md), [roadmap](DEVELOPMENT_ROADMAP.md), [changelog](CHANGELOG.md) and [contributor instructions](AGENTS.md). License status not established; do not assume an open-source license. Actual app screenshots and recordings pending runtime capture.
+
+
+### Phase 8 development (unreleased)
+The provider identity transport contract is implemented and locally tested (20/20 mock checks); actual Firebase email/password, Supabase Google, canonical mapping and linking remain pending. Planned verified payment methods: COD, approved merchant Raast QR/bank transfer, then Safepay sandbox; cards, JazzCash and Easypaisa depend on merchant support. Live payment collection is not enabled. The latest downloadable build remains the v0.7.0-demo synthetic release above.
