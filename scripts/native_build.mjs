@@ -7,8 +7,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {brandNativeRunner} from './native_brand.mjs';
 
-export const version = '0.7.0';
-export const buildNumber = '70';
+import {version, buildNumber, assertRevision} from './native_version.mjs';
+export {version,buildNumber};
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const apps = {
   unified: {name:'orient_plus_app',label:'Orient Plus Pharmacy (Demo)'},
@@ -83,7 +83,7 @@ export function verifyRuntime(dir,c){
   assertPE(path.join(dir,'flutter_windows.dll'));
 }
 export function describeArtifact(file,c,revision,signing){
-  if(!/^[0-9a-f]{40,64}$/.test(revision))throw Error('Source revision missing');
+  assertRevision(revision);
   const b=fs.readFileSync(file);
   if(!b.length)throw Error('Empty artifact');
   return {application:c.label,version,buildNumber,platform:c.platform,architecture:c.platform==='windows'?'x64':'multi-ABI debug',
@@ -117,6 +117,11 @@ function build(c){
     run('flutter',['build','windows','--release','--target=lib/main.dart','--build-name='+version,'--build-number='+buildNumber],c.project);
     const source=path.join(c.project,'build','windows','x64','runner','Release');
     verifyRuntime(source,c);
+    // Flutter's Windows resource version uses major.minor.patch.build.
+    const exe=path.join(source,c.name+'.exe');
+    const numeric=run('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+      "(Get-Item -LiteralPath '"+exe.replaceAll("'","''")+"').VersionInfo | ForEach-Object { '{0}.{1}.{2}.{3}' -f $_.FileMajorPart,$_.FileMinorPart,$_.FileBuildPart,$_.FilePrivatePart }"],root,true);
+    if(numeric!==version+'.'+buildNumber)throw Error('Windows file version mismatch: '+numeric);
     const folder=c.file.replace('-Windows-','-').replace(/\.zip$/,''),staged=path.join(root,'dist','windows',folder);
     if(fs.existsSync(staged))throw Error('Staging folder already exists');
     fs.cpSync(source,staged,{recursive:true,errorOnExist:true,force:false});
