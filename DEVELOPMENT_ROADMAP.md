@@ -57,3 +57,9 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - [ ] Connected ordering and business operations, server-calculated totals, transactional reservation and pharmacist review before payment.
 - [ ] COD, approved Raast/bank manual verification, Safepay sandbox with signed webhooks, idempotency and reconciliation; wallet/card availability depends on confirmed merchant configuration. No production payments or fees without authorization.
 - [ ] Pharmacist/rider, FCM, OrientRx-LM scratch training and evidence-linked OCR; then UX, exact-build verification and prerelease.
+
+
+### Phase 8A.3 CI recovery
+- [x] Diagnose protected existing-release collision and historical checkout/compile failures; separate artifact build and intentional tagged release; local fixture tests.
+- [ ] Confirm all seven development checks and three native jobs at corrected exact revision; intentional release remains untriggered until explicitly authorized.
+- [ ] Canonical identity migration and verified dual authentication, then connected operations and digital payment gates as previously specified.
