@@ -2,7 +2,7 @@
 Updated: 2026-12-31
 
 ## Current milestone
-0.7.0-demo remains the latest released version. Phase 8A identity-boundary audit is underway; 293 prior domain checks plus 24 new lexical inventory checks executed successfully on CI. Full dual-provider authentication, linking, connected transactions and v0.8.0 release are not complete.
+0.7.0-demo remains the latest released version. Phase 8A remains partial: prior CI passed 293 domain plus 24 lexical checks; 293 existing and 20 new provider contract checks passed locally. Full dual-provider authentication, linking, connected transactions and v0.8.0 release are not complete.
 
 ## Implemented
 - Existing 0.3.0 catalog, inventory, FEFO, POS/refunds, procurement, CRM and partial finance preserved; default BR-MAIN records keep IDs/history.
@@ -125,3 +125,11 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Supabase remains the active native identity provider; Phase 8 target is Firebase email/password and Supabase Google with one server-resolved canonical account. Require verified issuer/audience/subject, recent authentication of both identities and explicit linking consent; never merge by email or trust client-provided role/UID. Existing profile UUIDs/history must be preserved. New provider mapping, resolver, RLS/RPC and storage policy updates, negative tests and actual provider flows are pending. Firebase Third-Party Auth must stay disabled until isolated verification passes; no hosted database or provider settings changed.
 - Workspace execution disconnected during attempted file creation; recovery timed out and environment is unavailable. No local write, Flutter dependency install or hosted login verified. Only the remote audit script is confirmed; reconcile this commit and any unconfirmed local changes after reconnecting. Local Git transport returned Schannel SEC_E_NO_CREDENTIALS. Current v0.7.0-demo release remains intact. Actual Firebase platform config and owner-authorized Google OAuth dashboard settings are required before provider acceptance; do not share secrets or enable billing.
 - Next: restore workspace, reconcile remote source; implement additive canonical identity migration and trusted linking (no self-grant), negative RLS/RPC/storage tests; then explicit Firebase email/password + Supabase Google login UI and platform callbacks, disposable provider tests, and only after gates, consider hosted enablement with separate approval. No v0.8.0 binary or clinical readiness claim.
+
+
+## Phase 8A recovery — 2026-12-31 (partial)
+- Windows workspace readable and writable through PowerShell again; local Git remains unborn and out of sync. Direct remote access fails with Schannel SEC_E_NO_CREDENTIALS. Docker daemon pipe missing; Docker configuration access denied. Dart 3.13.2 available. No broad permission changes.
+- Implemented `packages/core/lib/provider_identity.dart` and `scripts/smoke_provider_identity.dart`. Exact provider/issuer/opaque-subject namespaces, UUID-shaped collision protection, canonical account response and fail-closed gateway contract. This is not JWT verification, provisioning or an operational authorization gateway; no production route connected.
+- Actual local: existing 293/293 domain checks, 20/20 new provider contract checks, formatted two files, core analyzer clean, static SQL structure passed. The prior 24 lexical checks (remote only) and all seven previous CI jobs passed; no new database/provider or app runtime acceptance.
+- Phase 8P added to scope: COD, verified merchant Raast/bank transfer, Safepay sandbox first, other wallet/card methods only when confirmed. All live payment methods remain disabled until server-side identity, prescription safety and transaction verification gates pass. No merchant credentials, real transactions or paid services.
+- Next: additive canonical mapping/migration, native compatibility and verified issuer/subject resolver, migrate effective RLS/RPC/storage authorization and test negative cases before Firebase third-party auth. Actual Firebase platform configuration and OAuth onboarding still required. Current release v0.7.0-demo remains unchanged.
