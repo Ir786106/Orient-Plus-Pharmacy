@@ -1,0 +1,78 @@
+name: Intentional verified prerelease
+on:
+  push:
+    tags: ['v*-demo', 'v*-beta.*']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Ir786106/Orient-Plus-Pharmacy' && github.event_name == 'push' && github.ref_type == 'tag' && github.actor == 'Ir786106' && github.triggering_actor == 'Ir786106' && github.event.created && !github.event.deleted && !github.event.forced
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: development-release
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs
+      - name: Select exact successful development runs
+        id: selected
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release_publish.mjs select
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.selected.outputs.native_run }}
+          pattern: OrientPlus-unified-*-${{ steps.selected.outputs.suffix }}
+          path: dist
+          merge-multiple: true
+      - uses: actions/download-artifact@v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.selected.outputs.native_run }}
+          name: OrientPlus-verified-manifest-${{ steps.selected.outputs.suffix }}
+          path: dist
+      - name: Reverify exact source and publish without overwrite
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_RUN: ${{ steps.selected.outputs.native_run }}
+          VERIFICATION_RUN: ${{ steps.selected.outputs.verification_run }}
+          ARTIFACT_SUFFIX: ${{ steps.selected.outputs.suffix }}
+        run: node scripts/release_publish.mjs publish
