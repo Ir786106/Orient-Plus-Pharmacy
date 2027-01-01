@@ -87,6 +87,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final form = GlobalKey<FormState>();
+  final emailField = GlobalKey<FormFieldState<String>>();
   final email = TextEditingController(), password = TextEditingController();
   bool busy = false;
   String? message;
@@ -98,10 +99,14 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> submit(bool reset) async {
-    if (busy ||
-        email.text.trim().isEmpty ||
-        (!reset && !form.currentState!.validate()))
+    if (busy) return;
+    final valid = reset
+        ? emailField.currentState!.validate()
+        : form.currentState!.validate();
+    if (!valid) {
+      setState(() => message = null);
       return;
+    }
     setState(() {
       busy = true;
       message = null;
@@ -153,10 +158,13 @@ class _LoginPageState extends State<LoginPage> {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 TextFormField(
+                  key: emailField,
                   controller: email,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(labelText: 'Email'),
-                  validator: (v) => v == null || !v.contains('@')
+                  validator: (v) =>
+                      v == null ||
+                          !RegExp(r'^[^@\s]+@[^@\s]+$').hasMatch(v.trim())
                       ? 'Enter a valid email'
                       : null,
                 ),
