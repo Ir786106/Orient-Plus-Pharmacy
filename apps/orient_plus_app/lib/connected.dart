@@ -8,6 +8,8 @@ import 'package:orient_data_access/connected_app.dart';
 import 'package:orient_data_access/supabase_gateway.dart';
 import 'package:orient_design_system/orient_design_system.dart';
 
+import 'premium_auth.dart';
+
 class UnifiedConnectedApp extends StatelessWidget {
   const UnifiedConnectedApp({
     super.key,
@@ -32,7 +34,8 @@ class UnifiedConnectedApp extends StatelessWidget {
             ),
           );
         final identity = snapshot.data;
-        if (identity == null) return LoginPage(gateway: gateway, label: label);
+        if (identity == null)
+          return ConnectedEntry(gateway: gateway, label: label);
         return AuthorizedWorkspace(
           key: ValueKey(identity.userId),
           gateway: gateway,
@@ -42,6 +45,53 @@ class UnifiedConnectedApp extends StatelessWidget {
       },
     ),
   );
+}
+
+class ConnectedEntry extends StatefulWidget {
+  const ConnectedEntry({super.key, required this.gateway, required this.label});
+  final AuthGateway gateway;
+  final String label;
+  @override
+  State<ConnectedEntry> createState() => _ConnectedEntryState();
+}
+
+class _ConnectedEntryState extends State<ConnectedEntry> {
+  bool welcome = false;
+  @override
+  Widget build(BuildContext context) {
+    if (!welcome) {
+      return PremiumAuthPage(
+        gateway: widget.gateway,
+        label: widget.label,
+        onBack: () => setState(() => welcome = true),
+      );
+    }
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const OrientBrand(),
+                const SizedBox(height: 24),
+                const Text(
+                  'Connected access requires an authorized account. No demo fallback.',
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => setState(() => welcome = false),
+                  child: const Text('Return to sign in'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class AuthorizedWorkspace extends StatefulWidget {
