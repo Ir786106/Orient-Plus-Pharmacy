@@ -118,3 +118,6 @@ Demo checkout, prescription upload and clinical approval are intentionally disab
 
 ### Public service information (V8.1 checkpoint)
 The synthetic landing page now includes a responsive delivery lifecycle and explicit planned/unconfigured payment-method information. It does not initiate payments, delivery or prescription processing. New widget assertions await exact-source CI; no new public release is implied.
+
+### V9.1 authentication wireflow checkpoint
+Native first-launch journey now uses exactly three onboarding slides followed by a separate welcome; returning signed-out users open login. Guest sample catalogue is isolated from demo workspaces. Connected staff assurance is fail-closed in the client; provider MFA, canonical registration and verified recovery callbacks remain unfinished. See [AU01–AU16 matrix](docs/design/authentication-wireflow.md). No new release or screenshot implied.
