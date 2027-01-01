@@ -57,7 +57,8 @@ jobs:
           dart format --output=none --set-exit-if-changed packages apps scripts
           dart scripts/check_backend_sql.dart
           node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs
-  flutter:
+  flutter-matrix:
+    name: flutter (${{ matrix.app }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -238,3 +239,16 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Detect common credential signatures and forbidden tracked file types
         run: python3 scripts/check_public_source.py
+
+  flutter:
+    name: flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ always() }}
+    needs: flutter-matrix
+    steps:
+      - name: Require all Flutter matrix jobs
+        env:
+          MATRIX_RESULT: ${{ needs.flutter-matrix.result }}
+        shell: bash
+        run: test "$MATRIX_RESULT" = success
