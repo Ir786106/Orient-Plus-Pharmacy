@@ -135,3 +135,13 @@ test('release source must be contained in main history',()=>{
     {...good,merge_base_commit:{sha:other}},{...good,base_commit:{sha:other}}])
     assert.throws(()=>requireMainHistory(bad,revision),/main history/);
 });
+
+test('aggregate Flutter gate and every matrix job are individually required',()=>{
+  const names=['flutter','flutter (admin_app)','flutter (customer_app)','flutter (orient_plus_app)'];
+  const jobs=names.map(name=>({name,status:'completed',conclusion:'success'}));
+  assert.doesNotThrow(()=>requireJobs(jobs,names));
+  for(const name of names){
+    assert.throws(()=>requireJobs(jobs.filter(j=>j.name!==name),names));
+    assert.throws(()=>requireJobs(jobs.map(j=>j.name===name?{...j,conclusion:'failure'}:j),names));
+  }
+});
