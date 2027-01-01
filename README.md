@@ -121,3 +121,6 @@ The synthetic landing page now includes a responsive delivery lifecycle and expl
 
 ### V9.1 authentication wireflow checkpoint
 Native first-launch journey now uses exactly three onboarding slides followed by a separate welcome; returning signed-out users open login. Guest sample catalogue is isolated from demo workspaces. Connected staff assurance is fail-closed in the client; provider MFA, canonical registration and verified recovery callbacks remain unfinished. See [AU01–AU16 matrix](docs/design/authentication-wireflow.md). No new release or screenshot implied.
+
+### V9.2 Firebase client configuration checkpoint
+Existing Android, iOS and Web configuration values were validated offline; no public config keys are committed. The private draft is not imported into Flutter and provider activation remains gated. See [Firebase and OAuth setup](docs/setup/firebase-v9.2.md). Eight offline registration checks added; existing domain regression remains 343/343. V9.1 Flutter analyzer diagnostic fixed in source, exact-source rerun pending.
