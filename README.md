@@ -4,7 +4,7 @@
 
 **AI-powered pharmacy management and online delivery — one unified application for every role.**
 
-![Version](https://img.shields.io/badge/version-0.7.0--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-340%2F340-0B8F75)
+![Version](https://img.shields.io/badge/version-0.7.1--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-343%2F343-0B8F75)
 
 > Development prototype. Default build uses synthetic data. No real prescriptions, dispensing, payments or customer records. Connected read-only mode is experimental; production acceptance is not complete.
 
@@ -12,7 +12,7 @@
 
 ## Download application
 
-**v0.7.0-demo is published** — one unified application for all synthetic roles. [Release page](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/tag/v0.7.0-demo).
+**Latest confirmed published release at this checkpoint: v0.7.0-demo** — one unified application for all synthetic roles. [Release page](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/tag/v0.7.0-demo).
 
 | Platform | Verified download | Size |
 |---|---|---:|
@@ -22,6 +22,8 @@
 | Release notes | [RELEASE_NOTES.md](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/RELEASE_NOTES.md) | |
 
 Release artifacts were built from exact source commit [0aa1369](https://github.com/Ir786106/Orient-Plus-Pharmacy/commit/0aa1369030eeee57f838a0261546431f69510254f41525c9a9d5cdd204a3dd14). APK uses debug/test signing; Windows portable package is unsigned. Installation/device launch not verified. No production release or store publication.
+
+The next version is **0.7.1+71 (synthetic demonstration candidate)**. New artifacts are generated only by successful exact-source CI; the owner-only release workflow publishes the new tag after verification and merge. Check [Releases](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases) and [native builds](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/application-builds.yml) for actual availability.
 
 ## Architecture
 
@@ -100,3 +102,11 @@ The private provider identity registry is source-implemented, with 16 additional
 - [Manual test cases](docs/testing/manual-test-cases.md)
 
 Demo checkout, prescription upload and clinical approval are intentionally disabled. No connected beta, live payments, or personal acceptance claimed. The previous exact-source 340/100 checks are historical; updated CI results are tracked in PR #1.
+
+## Phase 8B.1 verified baseline and 0.7.1 release preparation
+
+- [Exact-source Phase 8B.1 verification](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53126891887): 7/7 jobs, 343 Dart checks, 122/122 pgTAP, 24 Flutter widget tests, five web builds, 19 packaging fixtures and actual transaction concurrency/Auth/REST tests. Nine database migrations. This is prior baseline evidence, not a claim that the new version has finished CI.
+- [Previous review binaries](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53124764205) (0.7.0+70): Android and Windows verified and delivered locally. Device installation and visible Windows UI remain unverified.
+- 0.7.1+71 adds publication readiness, main-history verification and a release installation guide. The release must be a demo prerelease; no connected beta, real payments, external identity activation, hosted migration or clinical readiness.
+- Canonical native lineage and private lookup are implemented in SQL; full authorization migration, trusted JWT verification, Firebase email/password and Supabase Google still gated. OrientRx-LM/OCR training and merchant integrations are pending. See [local Docker and WSL setup](docs/setup/local-supabase.md), [Windows setup](docs/setup/windows-development.md), [development roadmap](DEVELOPMENT_ROADMAP.md), and [release instructions](docs/deployment/github-release.md). Real UI screenshots will be added only after actual capture.
+
