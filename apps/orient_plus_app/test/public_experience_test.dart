@@ -84,6 +84,14 @@ void main() {
       await tester.pumpWidget(const UnifiedDemoApp());
       await tester.pumpAndSettle();
       expect(find.text('Your Health. Our Priority.'), findsOneWidget);
+      expect(find.text('Delivery and payment services'), findsOneWidget);
+      expect(
+        find.text('All methods below are unavailable for real transactions.'),
+        findsOneWidget,
+      );
+      expect(find.text('Cash on Delivery'), findsOneWidget);
+      expect(find.text('Raast'), findsOneWidget);
+      expect(find.text('Not configured'), findsNWidgets(3));
       expect(tester.takeException(), isNull);
       final search = find.byType(TextField);
       await tester.ensureVisible(search);
