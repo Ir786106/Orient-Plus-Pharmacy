@@ -98,3 +98,9 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - [x] Source implementation AU01–AU05, responsive welcome and independent synthetic guest path; connected entry without demo fallback.
 - [x] AU08 staff blocked screen and AU14 recovery instruction state; no fake challenge or success.
 - [ ] Verify widget tests and manual mobile/desktop screenshots. Complete authoritative provider token verification, canonical identity, MFA backend enforcement, signup/email recovery callbacks, AU10–12 and AU15–16; exact-source native builds and separately authorized release.
+
+### V9.2 Firebase client setup
+- [x] Validate three existing registered platform configs offline; prepare private Dart options draft, eight synthetic negative/positive tests.
+- [x] Fix V9.1 analyzer diagnostic in source; CI acceptance pending.
+- [ ] Reconcile existing registrations with authorized FlutterFire CLI, create full native runners, resolve compatible Firebase dependencies and verify initialization in isolation. Verify Windows support first.
+- [ ] Complete trusted canonical provider mapping, all effective authorization gates, genuine customer email action flows, Google OAuth, staff MFA, FCM and platform-specific tests before activation. Exact-source package/release and installation remain separate.
