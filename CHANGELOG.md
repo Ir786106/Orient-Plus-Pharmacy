@@ -114,3 +114,6 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 ## V9.2 - 2027-01-02 (registration preflight, partial)
 - Validated owner-supplied Android/iOS/Web client registrations offline; prepare ignored option draft with no SDK activation. Eight new offline validation tests (29 total Node fixtures), 343 existing Dart checks passed; core analysis and static SQL passed.
 - Fixed unified Flutter non-const constructor analyzer diagnostic from V9.1; exact-source Flutter rerun pending. No hosted changes, native build, live auth or release.
+
+## V9.3 - 2027-01-02 (public information preflight)
+- Added bilingual public static site, 30 direct HTML pages, legal drafts, no live account forms, original logo, isolated Firebase Hosting configuration and seven static tests. Prior V9.2 8/8 push and PR, 3/3 native CI passed. Local HTTP blocked by managed socket permission. No new deployment or release.
