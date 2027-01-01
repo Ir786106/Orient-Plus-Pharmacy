@@ -66,7 +66,7 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 
 ### Phase 8A registry checkpoint (2027-01-01)
 - [x] Add private provider registry source and 16 pgTAP assertions; preserve all existing profile identifiers and previous migrations.
-- [ ] Execute eight migrations and 100 pgTAP assertions in isolated runtime; verify no legacy authorization regression.
+- [x] Execute eight migrations and 100 pgTAP assertions in isolated CI (53122540157; all seven jobs successful); existing native authorization regression checks passed.
 - [ ] Decouple canonical profile creation, implement trusted token verification and consent-based linking, migrate every authorization path, and test revocation and linking races before external JWT activation.
 
 ### Phase 8QA early review (Master V4)
@@ -79,3 +79,8 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - Added owner-only private post-verification lookup: exact provider/issuer/subject comparison, native lineage and ban check, mapping revocation and deployment-issuer match. This is not a JWT verifier or a connected session resolver; no external provisioning/linking, account-wide disable or policy/RPC/storage migration is enabled. Existing 48 direct native authorization references remain a hard gate.
 - Added 22 rollback-scoped pgTAP assertions (122 total planned), explicit CI and local test manifests, and updated immutable migration inventory (343 domain checks including 30 lexical checks). Local 343/343 Dart checks, core analyzer clean, 19/19 Node fixtures, static SQL structure passed (9 migrations, 42 public tables, 37 controlled definer declarations). Runtime SQL acceptance pending isolated CI.
 - Latest review build at 45a35a73dbc2a5c0cd8126e79794e633ead5cdc3bbf10688b269a7b742ec5d63 remains verified: native and verification CI passed; no new app source binary, version or release. Windows Git transport still fails Schannel SEC_E_NO_CREDENTIALS; GitHub CLI reports invalid token. Connector retrieved CI archive references but local transfer failed; no verified local package installed. No hosted database/provider changes.
+
+## Phase 8V6 — 0.7.1+71 demonstration release candidate (2027-01-01)
+- Owner requested reviewed development checkpoint merge into main (default branch retained), version-matched demo publication via existing owner-only tag workflow, verified application delivery and portable installation where available. Existing v0.7.0-demo remains immutable. No hosted configuration or clinical/payment activation.
+- Prior verified development source 66334e66c5e538a87337eda0d6fb6551f93ce3a6b9eeefbb53a45ea0596e5a2e (53126891887, seven jobs): 343 Dart checks, 122 pgTAP, 24 widgets, five web builds and 19 Node fixtures. Native review revision 45a35a73 (53124764205, 3/3) had both packages delivered and checksum verified locally; process start without visible window, manual acceptance pending.
+- Bump unified version to 0.7.1+71; add exact main-history gate to release policy and release installation guide asset. Require new exact-source verification/native builds and PR merge, not reuse old binaries. Owner creates new unused tag v0.7.1-demo only after source is included in main. No tag or new release claimed at preparation.
