@@ -8,6 +8,7 @@ expected = {
     "phase5b/security.test.sql": 28,
     "phase5b/procurement.test.sql": 15,
     "phase8/identity_registry.test.sql": 16,
+    "phase8/canonical_native_lineage.test.sql": 22,
 }
 tests = root / "supabase" / "tests"
 discovered = {
