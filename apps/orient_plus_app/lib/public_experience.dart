@@ -353,6 +353,7 @@ class PublicLanding extends StatefulWidget {
 class _PublicLandingState extends State<PublicLanding> {
   final catalogueKey = GlobalKey(),
       processKey = GlobalKey(),
+      servicesKey = GlobalKey(),
       infoKey = GlobalKey();
   String query = '', category = '';
   final products = const DemoCatalogRepository().products();
@@ -426,6 +427,8 @@ class _PublicLandingState extends State<PublicLanding> {
                   reveal(catalogueKey);
                 case 'process':
                   reveal(processKey);
+                case 'services':
+                  reveal(servicesKey);
                 case 'about':
                   reveal(infoKey);
                 case 'onboarding':
@@ -440,6 +443,7 @@ class _PublicLandingState extends State<PublicLanding> {
                 child: Text('Medicines and categories'),
               ),
               PopupMenuItem(value: 'process', child: Text('How it works')),
+              PopupMenuItem(value: 'services', child: Text('Services')),
               PopupMenuItem(value: 'about', child: Text('About and FAQ')),
               PopupMenuItem(
                 value: 'onboarding',
@@ -679,6 +683,14 @@ class _PublicLandingState extends State<PublicLanding> {
                   ),
                   const SizedBox(height: 32),
                   Text(
+                    'Delivery and payment services',
+                    key: servicesKey,
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  const _ServicePreview(),
+                  const SizedBox(height: 32),
+                  Text(
                     'About Orient Plus Pharmacy',
                     key: infoKey,
                     style: theme.textTheme.headlineMedium,
@@ -740,6 +752,123 @@ class _PublicLandingState extends State<PublicLanding> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Read-only capability preview; never initiates payment or delivery.
+class _ServicePreview extends StatelessWidget {
+  const _ServicePreview();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OrientPanel(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final content = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Delivery preview', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Live fulfillment and tracking are unavailable. Service areas are not configured.',
+                  ),
+                  const SizedBox(height: 12),
+                  for (final step in const [
+                    (Icons.fact_check_outlined, 'Pharmacy review'),
+                    (Icons.receipt_long_outlined, 'Order confirmation'),
+                    (Icons.local_shipping_outlined, 'Dispatch'),
+                    (Icons.home_outlined, 'Delivery'),
+                  ])
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(step.$1),
+                      title: Text(step.$2),
+                      subtitle: const Text('Planned'),
+                    ),
+                ],
+              );
+              return constraints.maxWidth >= 680
+                  ? Row(
+                      children: [
+                        const Expanded(
+                          child: CareArt(scene: CareScene.delivery),
+                        ),
+                        const SizedBox(width: 28),
+                        Expanded(child: content),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        const CareArt(scene: CareScene.delivery),
+                        const SizedBox(height: 16),
+                        content,
+                      ],
+                    );
+            },
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text('Payment methods', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 8),
+        const Text('All methods below are unavailable for real transactions.'),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 900
+                ? 3
+                : constraints.maxWidth >= 560
+                ? 2
+                : 1;
+            final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final method in const [
+                  (Icons.payments_outlined, 'Cash on Delivery', 'Planned'),
+                  (Icons.qr_code_2, 'Raast', 'Merchant verification pending'),
+                  (
+                    Icons.account_balance_outlined,
+                    'Bank transfer',
+                    'Merchant verification pending',
+                  ),
+                  (
+                    Icons.account_balance_wallet_outlined,
+                    'JazzCash',
+                    'Not configured',
+                  ),
+                  (
+                    Icons.account_balance_wallet_outlined,
+                    'Easypaisa',
+                    'Not configured',
+                  ),
+                  (
+                    Icons.credit_card_outlined,
+                    'Debit and credit cards',
+                    'Not configured',
+                  ),
+                ])
+                  SizedBox(
+                    width: width,
+                    child: OrientPanel(
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(method.$1),
+                        title: Text(method.$2),
+                        subtitle: Text(method.$3),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
