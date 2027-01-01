@@ -89,3 +89,6 @@ The provider identity transport contract is implemented and locally tested (20/2
 
 ### Development artifacts and intentional releases
 Ordinary pushes on the development branch run verification and native demo builds; find Android APK, Windows portable ZIP, manifests and checksums in the [Actions artifacts](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/application-builds.yml). Names include application version, exact commit and run attempt. They are temporary CI artifacts, not published releases. Only a deliberately created owner demo/beta version tag can initiate the independent release workflow, after exact-source successful verification/builds, matching manifests and approved release gates. See [release guide and checklist](docs/deployment/github-release.md). The existing v0.7.0-demo download links remain valid; no new release is implied by a successful CI build.
+
+### Phase 8A identity checkpoint
+The private provider identity registry is source-implemented, with 16 additional database assertions prepared. Existing authentication remains unchanged pending isolated runtime verification and migration of all authorization paths. See [identity architecture](docs/architecture/provider-identity-registry.md). No beta release or hosted provider activation is claimed.
