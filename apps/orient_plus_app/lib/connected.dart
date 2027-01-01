@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:orient_core/backend.dart';
 import 'package:orient_core/connected_read.dart';
 import 'package:orient_core/workspaces.dart';
@@ -9,6 +11,7 @@ import 'package:orient_data_access/supabase_gateway.dart';
 import 'package:orient_design_system/orient_design_system.dart';
 
 import 'premium_auth.dart';
+import 'public_experience.dart';
 
 class UnifiedConnectedApp extends StatelessWidget {
   const UnifiedConnectedApp({
@@ -55,43 +58,132 @@ class ConnectedEntry extends StatefulWidget {
   State<ConnectedEntry> createState() => _ConnectedEntryState();
 }
 
+enum _ConnectedEntrySurface {
+  loading,
+  error,
+  onboarding,
+  welcome,
+  login,
+  signup,
+}
+
 class _ConnectedEntryState extends State<ConnectedEntry> {
-  bool welcome = false;
+  _ConnectedEntrySurface surface = _ConnectedEntrySurface.loading;
+  bool urdu = false;
   @override
-  Widget build(BuildContext context) {
-    if (!welcome) {
-      return PremiumAuthPage(
-        gateway: widget.gateway,
-        label: widget.label,
-        onBack: () => setState(() => welcome = true),
-      );
+  void initState() {
+    super.initState();
+    initialize();
+  }
+
+  void go(_ConnectedEntrySurface next) {
+    if (mounted) setState(() => surface = next);
+  }
+
+  Future<void> initialize() async {
+    if (kIsWeb) {
+      go(_ConnectedEntrySurface.login);
+      return;
     }
-    return Scaffold(
+    try {
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 8),
+      );
+      go(
+        (prefs.getBool(onboardingKey) ?? false)
+            ? _ConnectedEntrySurface.login
+            : _ConnectedEntrySurface.onboarding,
+      );
+    } catch (_) {
+      go(_ConnectedEntrySurface.error);
+    }
+  }
+
+  Future<void> complete(_ConnectedEntrySurface next) async {
+    go(next);
+    try {
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 8),
+      );
+      await prefs.setBool(onboardingKey, true);
+    } catch (_) {
+      /* Non-sensitive preference failure never grants access. */
+    }
+  }
+
+  void unavailableCatalogue() => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Public catalogue unavailable'),
+      content: const Text(
+        'The anonymous approved catalogue has not been verified in connected mode. No synthetic fallback or private access is provided.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => switch (surface) {
+    _ConnectedEntrySurface.loading => const Scaffold(
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const OrientBrand(),
-                const SizedBox(height: 24),
-                const Text(
-                  'Connected access requires an authorized account. No demo fallback.',
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () => setState(() => welcome = false),
-                  child: const Text('Return to sign in'),
-                ),
-              ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            OrientBrand(),
+            SizedBox(height: 20),
+            CircularProgressIndicator(
+              semanticsLabel: 'Checking startup preferences',
             ),
-          ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+    _ConnectedEntrySurface.error => Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Startup preferences unavailable.'),
+            FilledButton(
+              onPressed: () {
+                go(_ConnectedEntrySurface.loading);
+                initialize();
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    ),
+    _ConnectedEntrySurface.onboarding => CareOnboarding(
+      urdu: urdu,
+      onLanguage: () => setState(() => urdu = !urdu),
+      onComplete: () => complete(_ConnectedEntrySurface.welcome),
+      onLogin: () => complete(_ConnectedEntrySurface.login),
+    ),
+    _ConnectedEntrySurface.welcome => CareWelcome(
+      urdu: urdu,
+      onLanguage: () => setState(() => urdu = !urdu),
+      onLogin: () => go(_ConnectedEntrySurface.login),
+      onSignup: () => go(_ConnectedEntrySurface.signup),
+      onGuest: unavailableCatalogue,
+    ),
+    _ConnectedEntrySurface.login ||
+    _ConnectedEntrySurface.signup => PremiumAuthPage(
+      key: ValueKey(surface),
+      gateway: widget.gateway,
+      label: widget.label,
+      initialView: surface == _ConnectedEntrySurface.signup
+          ? AuthView.signup
+          : AuthView.login,
+      onBack: () => go(_ConnectedEntrySurface.welcome),
+    ),
+  };
 }
 
 class AuthorizedWorkspace extends StatefulWidget {
@@ -235,17 +327,50 @@ class _AuthorizedWorkspaceState extends State<AuthorizedWorkspace> {
                       }),
                       child: const Text('Switch authorized workspace'),
                     ),
-                  Expanded(
-                    child: ConnectedStaffRead(
-                      key: ValueKey('${current.key}-$generation'),
-                      gateway: widget.gateway,
-                      scope: current,
-                    ),
-                  ),
+                  // Do not mount private staff data until assurance has been
+                  // verified by an authoritative backend. No client OTP or flag.
+                  Expanded(child: StaffAssuranceGate(onSignOut: signOut)),
                 ],
               ),
       );
     },
+  );
+}
+
+/// AU08 fail-closed presentation while trusted staff MFA is not integrated.
+/// This widget never represents successful MFA and performs no private reads.
+class StaffAssuranceGate extends StatelessWidget {
+  const StaffAssuranceGate({super.key, required this.onSignOut});
+  final VoidCallback onSignOut;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Icon(Icons.shield_outlined, size: 64),
+            const SizedBox(height: 20),
+            Text(
+              'Staff verification required',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Trusted staff MFA is not configured and verified. Staff workspace access remains blocked. Contact an authorized administrator for assistance.',
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: onSignOut,
+              child: const Text('Sign out and return to login'),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
 
