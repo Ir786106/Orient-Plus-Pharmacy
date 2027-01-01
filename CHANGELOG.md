@@ -106,3 +106,7 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 ## 0.7.2 - V8.1 service information checkpoint (2027-01-02)
 - Added responsive delivery and payment availability section and navigation in the synthetic public landing. No real transactions enabled.
 - Local 343 domain and 21 packaging checks passed; new widget assertions pending Flutter runtime verification.
+
+## V9.1 - authentication entry checkpoint (2027-01-02)
+- Native AU01–AU05 replaced four onboarding steps with three and separate welcome; returning signed-out login, guest isolation, connected no-fallback entry.
+- AU14 recovery instruction surface and fail-closed AU08 staff assurance surface. Provider callback, genuine MFA, backend assurance and canonical onboarding remain blocked. Local 343 domain and 21 packaging checks passed; Flutter verification pending.
