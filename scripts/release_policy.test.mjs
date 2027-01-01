@@ -6,7 +6,7 @@ import path from 'node:path';
 import {parseVersion,version,buildNumber,assertRevision} from './native_version.mjs';
 import {config,describeArtifact} from './native_build.mjs';
 import {verifyManifest,verifyBundle,checksumText} from './verify_native_artifacts.mjs';
-import {releaseAuthorization,requireRun,requireJobs,releaseLookup,existingDecision,publishOnce} from './release_policy.mjs';
+import {releaseAuthorization,requireRun,requireMainHistory,requireJobs,releaseLookup,existingDecision,publishOnce} from './release_policy.mjs';
 
 const revision='a'.repeat(64), other='b'.repeat(64), repository='Ir786106/Orient-Plus-Pharmacy';
 const tag='v'+version+'-demo', ref='refs/tags/'+tag;
@@ -125,4 +125,13 @@ test('wrong binary or checksum file rejected',t=>{
   assert.throws(()=>verifyBundle(dir,revision),/Combined checksum/);
   fs.appendFileSync(path.join(dir,'windows',config('unified','windows').file),'wrong');
   assert.throws(()=>verifyBundle(dir,revision),/Artifact checksum/);
+});
+
+test('release source must be contained in main history',()=>{
+  const good={base_commit:{sha:revision},merge_base_commit:{sha:revision},behind_by:0,status:'ahead'};
+  assert.doesNotThrow(()=>requireMainHistory(good,revision));
+  assert.doesNotThrow(()=>requireMainHistory({...good,status:'identical'},revision));
+  for(const bad of [null,{...good,behind_by:1},{...good,status:'diverged'},
+    {...good,merge_base_commit:{sha:other}},{...good,base_commit:{sha:other}}])
+    assert.throws(()=>requireMainHistory(bad,revision),/main history/);
 });
