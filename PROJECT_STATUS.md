@@ -210,3 +210,6 @@ Local regression re-executed: 340/340 Dart smoke checks, core analyzer clean, st
 
 ## Phase 8 publication preparation — 2027-01-01
 - Unified version bumped to 0.7.1+71 for a new synthetic demo candidate; no connected beta or production claims. Added a fail-closed release-source-in-main-history gate and versioned installation guide generation. 20/20 local Node tests passed. Exact-source native and verification CI must pass before merging and owner tag publication. Previous v0.7.0-demo preserved.
+
+### Protected main merge recovery
+- Candidate b69e77e0: 7/7 push verification, 7/7 PR verification and 3/3 native build jobs passed; 122/122 database assertions, 24 widget tests, five web builds. Normal merge was rejected by GitHub (405): required status check `flutter` expected, while matrix names have app suffixes. Added an always-evaluated aggregate Flutter gate that succeeds only if all matrix jobs succeed; release selection requires aggregate and all matrix checks. No protection was changed, and this correction needs fresh exact-source CI before merge.
