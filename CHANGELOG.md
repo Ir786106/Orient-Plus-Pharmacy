@@ -110,3 +110,7 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 ## V9.1 - authentication entry checkpoint (2027-01-02)
 - Native AU01–AU05 replaced four onboarding steps with three and separate welcome; returning signed-out login, guest isolation, connected no-fallback entry.
 - AU14 recovery instruction surface and fail-closed AU08 staff assurance surface. Provider callback, genuine MFA, backend assurance and canonical onboarding remain blocked. Local 343 domain and 21 packaging checks passed; Flutter verification pending.
+
+## V9.2 - 2027-01-02 (registration preflight, partial)
+- Validated owner-supplied Android/iOS/Web client registrations offline; prepare ignored option draft with no SDK activation. Eight new offline validation tests (29 total Node fixtures), 343 existing Dart checks passed; core analysis and static SQL passed.
+- Fixed unified Flutter non-const constructor analyzer diagnostic from V9.1; exact-source Flutter rerun pending. No hosted changes, native build, live auth or release.
