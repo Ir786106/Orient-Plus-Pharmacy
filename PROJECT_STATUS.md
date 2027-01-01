@@ -2,7 +2,7 @@
 Updated: 2026-12-31
 
 ## Current milestone
-0.7.0-demo remains the latest released version. Phase 8A remains partial: prior CI passed 293 domain plus 24 lexical checks; 293 existing and 20 new provider contract checks passed locally. Full dual-provider authentication, linking, connected transactions and v0.8.0 release are not complete.
+0.7.0-demo is the latest published release (remote). Phase 8A partial: 293 existing plus 20 new provider-contract checks passed locally; local/remote source reconciliation remains pending.
 
 ## Implemented
 - Existing 0.3.0 catalog, inventory, FEFO, POS/refunds, procurement, CRM and partial finance preserved; default BR-MAIN records keep IDs/history.
@@ -117,14 +117,7 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Phase 7 release-source verification run 52753156829: all seven jobs succeeded. 293 domain checks, 5 unified widget tests, Flutter web builds; 15 unified informational lints (not errors/warnings); 84/84 pgTAP, schema lint, actual dual-connection lock wait/one winner/rollback/idempotency and 24 actual Auth/REST checks passed. Legacy Flutter checks pass.
 - Native run 52753156873: all four jobs succeeded (unified Android, Windows, aggregate checksum verification, prerelease). Android APK 159130268 bytes, v2 debug/test signature verified; Windows full portable ZIP 12210651 bytes, PE/required runtime contents verified, unsigned. Both native jobs executed 5 unified widget tests. No local device installation/Windows startup performed. Actual uploaded release tag v0.7.0-demo confirmed via gh release view: https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/tag/v0.7.0-demo . Five assets state uploaded, exact release source 0aa1369030eeee57f838a0261546431f69510254f41525c9a9d5cdd204a3dd14. APK SHA256 6f77ab81c9d98d40b56cdecec87790c5af29c59684ed2d6fd665a02025f32d77; Windows SHA256 4168de922193260ac8c92123bab3cb84fdc886167c1957508d66d836b615cd2e.
 - Partial acceptance: one verified synthetic distribution with direct APK/Windows links. Production signing, installation/launch, full real role login, full backend mutation UI, QR/camera and private storage, pharmacist/rider workflows, Firebase, OrientRx-LM training remain pending. No production deployment or hosted data modification. Main unchanged.
-
-
-## Phase 8A — identity boundary audit (2026-12-31, partial)
-- Reviewed all seven existing migration files. There are 48 direct auth.uid() occurrences, two auth.users references, and no direct auth.jwt() references in these migration sources. These span role membership, audit/actor IDs, inventory and idempotency, transfers, customer/order ownership, clinical and notification access, procurement and POS. A Firebase subject is not necessarily a UUID, and a UUID-shaped subject is not proof of a native profile identity. Never enable third-party Firebase tokens against these unmigrated policies and RPCs.
-- Added scripts/smoke_identity_boundary.dart, a lexical migration inventory and 24 regression assertions. Exact source commit 5cd5ae786e117838457f583960d04d7a682ffc4dcf8da8c8a225be8764fabe04; verification run https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52991390652. Dart job and security scan passed; 24/24 inventory assertions, clean core analyzer, 50 formatted files, static SQL structure checks passed. Unified Flutter and database jobs passed at observation. Remaining CI jobs were running. This is not an external-token security test.
-- Supabase remains the active native identity provider; Phase 8 target is Firebase email/password and Supabase Google with one server-resolved canonical account. Require verified issuer/audience/subject, recent authentication of both identities and explicit linking consent; never merge by email or trust client-provided role/UID. Existing profile UUIDs/history must be preserved. New provider mapping, resolver, RLS/RPC and storage policy updates, negative tests and actual provider flows are pending. Firebase Third-Party Auth must stay disabled until isolated verification passes; no hosted database or provider settings changed.
-- Workspace execution disconnected during attempted file creation; recovery timed out and environment is unavailable. No local write, Flutter dependency install or hosted login verified. Only the remote audit script is confirmed; reconcile this commit and any unconfirmed local changes after reconnecting. Local Git transport returned Schannel SEC_E_NO_CREDENTIALS. Current v0.7.0-demo release remains intact. Actual Firebase platform config and owner-authorized Google OAuth dashboard settings are required before provider acceptance; do not share secrets or enable billing.
-- Next: restore workspace, reconcile remote source; implement additive canonical identity migration and trusted linking (no self-grant), negative RLS/RPC/storage tests; then explicit Firebase email/password + Supabase Google login UI and platform callbacks, disposable provider tests, and only after gates, consider hosted enablement with separate approval. No v0.8.0 binary or clinical readiness claim.
+- Documentation-only checkpoint 74f133c6f87d3e673945e64945cf6eadc6072e14dd7bda43945a4d600b1d3f49 published; ten paths confirmed, README/status/Android guide/testing report byte-matched. Draft PR #1 remains unmerged; main unchanged. New doc-only CI run 52754608112 in progress; original release source CI is 7/7 plus 4/4 passed, unaffected by documentation follow-up. Next session: inspect doc-only CI, runtime installation/launch, real role onboarding/auth security and clinical/rider workflows in separate reviewed checkpoint.
 
 
 ## Phase 8A recovery — 2026-12-31 (partial)
@@ -143,7 +136,14 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - PR #2 exactly duplicated PR #1 (same source/base, 20 commits/116 changed paths); no unique code/inline threads, author comment preserved. Closed without merge; original checkpoint branch retained. CodeRabbit skipped draft/low-star auto review; no findings or completed review claimed. PR #1 remains draft.
 - Detailed root causes, controlled release checklist and limitations: docs/deployment/github-release.md. Next after corrected CI: canonical identity PostgreSQL mapping, secure issuer/subject resolver and effective RLS/RPC/storage migration; no hosted changes.
 
-## Phase 8A - private identity registry checkpoint (2027-01-01)
+
+### Phase 8A.3 verified acceptance at c6c4dc8fca334316a34460060531e6166bbed43e75dc8282072b4ad05c13889d
+- [Development verification 52998147210](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52998147210): 7/7 successful; 337 domain/contract/lexical checks and 19 Node fixtures, 52 unchanged formatted Dart files, core analyzer clean, limited security scan 160 text files. Seven migrations + schema lint + 84/84 pgTAP; actual simultaneous reservation/rollback/idempotency and 24 Auth/REST checks passed.
+- [Native artifact run 52998147121](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52998147121): 3/3 successful (Android, Windows, aggregate artifact verification). No publication job. Android APK 159130268 bytes, v2 debug signature verified; Windows ZIP 12210650 bytes, version/resource/runtime checks passed. Artifacts: Android 18344600047, Windows 18343917245, combined manifest/checksums 18344381350. All unexpired at inspection. Device installation/startup not tested.
+- PR #2 closed unmerged; original checkpoint branch retained. CodeRabbit manual full-review requested, but bot declined because 118 files exceeded its 100-file limit; no paid upgrade and no review approval claimed. No release tag created or existing release modified. The dedicated owner-only tag workflow is fixture-tested, not live-published.
+- Current application version 0.7.0+70; target 0.8.0. Next canonical identity/RLS/RPC/storage migration, before any Firebase third-party activation. Keep PR draft and main unchanged.
+
+## Phase 8A — private identity registry checkpoint (2027-01-01)
 - Added migration 20261231000800_provider_identity_registry.sql: exact provider/issuer/subject namespace and private, RLS-enabled registry tied to existing profile UUIDs, constrained uniqueness and revocation; no client or generic service-role access.
 - Added 16 disposable pgTAP assertions and extended the explicit database manifests/runners and CI. The total is now 100 planned assertions; 84 were previously CI-verified, new runtime verification pending.
 - Existing authorization and profile provisioning are intentionally unchanged. Firebase third-party activation, canonical-only provisioning, server token verification, consent-based linking, and effective RLS/RPC/storage migration remain gated.
@@ -157,7 +157,25 @@ fixtures passed. Independent Node check confirmed all four SQL plans total 100.
 The Python launcher is inaccessible, so the Python manifest/security scanner
 could not execute locally. New database assertions are not runtime-verified.
 
-## Phase 8QA - Master V4 initial audit and early review checkpoint (2027-01-01)
+### Synchronization (2027-01-01)
+- Reviewed 14 paths (5 new, 9 modified) and matched remote file readback at cd45d04e3c3aefee874233c96acb3df20e366647f361619c01a259c3bb9e53dc. User explicitly authorized staging and development fast-forward. Published using authorized GitHub integration; no force push or local history overwrite. Local Git remains unborn.
+- PR #1 updated; open and draft, source development/phase-6 at this exact revision. CI run 53122540157 started; see https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53122540157 for live results.
+- Master V3 readiness tracking: docs/development/production-readiness.md (32 items, no unmeasured performance claims). Reference guide notes: docs/development/open-ui-reference-notes.md (three reference IDs, no external artwork copied, no UI redesign claimed).
+- Latest local Docker Desktop status checks cannot access user config/log directories and engine pipe. Windows 10 Pro 22H2 build 19045 was detected; actual distribution/kernel/virtualization unavailable. Flutter doctor did not complete and was stopped; no machine-level changes.
+
+- Direct Git HTTPS recheck failed with Schannel SEC_E_NO_CREDENTIALS; Flutter doctor and Firebase CLI version probe did not complete and were stopped. No local commit claimed. CI and GitHub integration provide isolated verification without changing machine permissions.
+
+### Exact-source CI database acceptance
+- Run 53122540157, job 164500878526: eighth migration applied in disposable Supabase stack, SQL lint passed; observed pgTAP logs confirm 41/41, 28/28, 15/15, 16/16 = 100/100. This validates the inert registry, not external authentication or hosted deployment.
+
+- CI Dart and security passed (52 Dart files unchanged by formatting, limited scan of 165 text files). All three Flutter jobs passed, with 11 widget tests (customer 1, admin 5, unified 5) and five web builds. Transactional job still running at this observation. Native builds not triggered by this SQL/docs-only checkpoint.
+
+### Verified CI acceptance at cd45d04e3c3aefee874233c96acb3df20e366647f361619c01a259c3bb9e53dc
+- Development verification https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53122540157 completed success, 7/7 jobs. Eight migrations, 100/100 actual pgTAP assertions, 340 Dart checks, 19 Node fixtures, 11 Flutter widget tests and five web builds. Actual competing reservations, lock wait, one winner, rollback, balances, idempotency and 24 Auth/REST checks passed. Limited scan of 165 source text files passed.
+- GitHub PR #1 description updated with final verified results. Main unchanged. No new native artifact or release, existing 0.7.0+70 demo preserved.
+- Registry checkpoint accepted at isolated CI level only. Dual authentication still disabled: next decouple canonical provisioning and implement verified resolver plus exhaustive RLS/RPC/storage migration and adversarial linking tests. Local WSL/Docker environment remains blocked, no hosted changes.
+
+## Phase 8QA — Master V4 initial audit and early review checkpoint (2027-01-01)
 - Verified baseline cd45d04e3c3aefee874233c96acb3df20e366647f361619c01a259c3bb9e53dc. PR #3 had identical source/base to PR #1, no unique changes; owner authorized closure; closed unmerged, branch preserved. Primary PR #1 draft.
 - Added six testing documents: source audit, 32 top-level surfaces, 26 grouped features, known issues, manual scenario cases, owner UAT/install guide. No personal acceptance or total completion percentage claimed.
 - Fixed source-confirmed login validation (blank sign-in and malformed password reset); added two mock-gateway widget tests. Expanded role entry coverage to all 14 roles and added one mobile customer browse/cart/checkout-gate test. Exact-source widget rerun pending CI. No clinical/payment/auth identity activation.
@@ -166,8 +184,29 @@ could not execute locally. New database assertions are not runtime-verified.
 
 Local regression re-executed: 340/340 Dart smoke checks, core analyzer clean, static SQL structure check passed (8 migrations, not SQL runtime), 19/19 Node fixture tests. Formatter ran on changed Dart files; Flutter package resolution unavailable locally. New widget tests pending exact-source CI.
 
+### GitHub synchronization (Phase 8QA)
+- Duplicate PR #3 closed unmerged with explicit user approval; PR #1 remains open/draft and checkpoint branch retained.
+- All 13 reviewed files published on staging and read back byte-for-byte as text; verified 13 commits ahead, 0 behind, then non-force fast-forwarded `development/phase-6` to `45a35a73dbc2a5c0cd8126e79794e633ead5cdc3bbf10688b269a7b742ec5d63`.
+- Exact source CI: https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53124764227 and native https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53124764205. Results pending at time of sync; no new release published. PR #1 description updated.
+
+### Exact source verified by CI
+- Run 53124764227: 7/7 jobs passed at `45a35a73dbc2a5c0cd8126e79794e633ead5cdc3bbf10688b269a7b742ec5d63`. 24 widget tests (18 unified including all roles, mobile cart and login validation; 5 admin; 1 customer), five web builds and 100 pgTAP assertions passed. Concurrency, rollback, idempotency and 24 Auth/REST checks passed. CI formatted 53 Dart files (0 changed); limited public-source scan 172 text files passed. Native run 53124764205 is still pending as of this entry. No manual UAT or hosted connectivity verified.
+- Native run 53124764205: Windows x64 built and package verified (12,210,544 bytes), artifact 18395961238 available; Android and combined artifact verification still running at last inspection. Previous verified APK/Windows demo release remains intact.
+- Final native result: 3/3 jobs passed, Android debug APK (159,130,372 bytes, v2 signature verified), Windows portable ZIP and aggregate checksum/manifest verification succeeded. Artifacts: Android 18395428074, Windows 18395961238, manifest 18396366014. All unexpired at inspection. No new release, merge, or production modifications. PR #1 updated with exact-source CI and artifact results. User acceptance and device installation remain pending.
+
 ## Phase 8B.1 - canonical native lineage checkpoint (2027-01-01)
 - Ninth additive migration preserves existing profile UUIDs and native deletion protection by backfilling restricted native bindings before dropping the direct profile FK to auth users. Native signup atomically creates the profile and lineage; a collision rejects rather than links. Independent canonical profiles no longer require fabricated auth users.
 - Added owner-only private post-verification lookup: exact provider/issuer/subject comparison, native lineage and ban check, mapping revocation and deployment-issuer match. This is not a JWT verifier or a connected session resolver; no external provisioning/linking, account-wide disable or policy/RPC/storage migration is enabled. Existing 48 direct native authorization references remain a hard gate.
 - Added 22 rollback-scoped pgTAP assertions (122 total planned), explicit CI and local test manifests, and updated immutable migration inventory (343 domain checks including 30 lexical checks). Local 343/343 Dart checks, core analyzer clean, 19/19 Node fixtures, static SQL structure passed (9 migrations, 42 public tables, 37 controlled definer declarations). Runtime SQL acceptance pending isolated CI.
 - Latest review build at 45a35a73dbc2a5c0cd8126e79794e633ead5cdc3bbf10688b269a7b742ec5d63 remains verified: native and verification CI passed; no new app source binary, version or release. Windows Git transport still fails Schannel SEC_E_NO_CREDENTIALS; GitHub CLI reports invalid token. Connector retrieved CI archive references but local transfer failed; no verified local package installed. No hosted database/provider changes.
+
+### Phase 8B.1 remote sync and actual local handover
+- Reviewed 10 source/documentation paths, credential-pattern scan clean, staged via authorized GitHub integration and verified exact readback, 10 ahead / 0 behind, non-force fast-forward to 66334e66c5e538a87337eda0d6fb6551f93ce3a6b9eeefbb53a45ea0596e5a2e. Main, release and live Supabase unchanged. PR #1 remains draft; exact-source verification 53126891887.
+- Ninth migration and all 122/122 actual pgTAP assertions passed in disposable CI (41+28+15+16+22); other Dart/security/Flutter jobs passed; transactional running at this observation.
+- Supersedes earlier transfer failure: authorized connector retrieved the three 45a35a73 artifact archives, Node HTTPS successfully transferred them locally. Existing bundle verifier confirmed both binary SHA-256 checksums, sizes, exact source/version, per-platform and combined manifests. Delivery directory: dist/deliverables/v0.7.0-review-45a35a73. APK 159130372 bytes, Windows ZIP 12210544 bytes, portable executable 59392 bytes, file version 0.7.0+70; complete 14-file runtime. Guides and verification metadata present. No AAB, installer or local downloadable web bundle generated. Windows test process started/responded, no visible window handle; stopped only task-owned process. No manual UI or Android install acceptance claimed.
+- WSL status/list access denied; Docker daemon pipe missing in task environment (CLI 29.10.2 and Compose 5.8.1 available); no system permissions altered. Git Schannel and invalid local gh token persist.
+
+- Final 53126891887: 7/7 jobs passed at 66334e66c5e538a87337eda0d6fb6551f93ce3a6b9eeefbb53a45ea0596e5a2e. Nine migrations, 122/122 pgTAP, 24 widget tests, five web builds, actual lock wait/single winner/rollback/balances/idempotency, 24 real Auth/REST checks. PR #1 final verification and successful local handover updated. No native build triggered at DB-only checkpoint; review binaries remain exact-source 45a35a73. Next: migrate every authorization dependency and add verified provider token boundary/linking tests before activation.
+
+## Phase 8 publication preparation — 2027-01-01
+- Unified version bumped to 0.7.1+71 for a new synthetic demo candidate; no connected beta or production claims. Added a fail-closed release-source-in-main-history gate and versioned installation guide generation. 20/20 local Node tests passed. Exact-source native and verification CI must pass before merging and owner tag publication. Previous v0.7.0-demo preserved.
