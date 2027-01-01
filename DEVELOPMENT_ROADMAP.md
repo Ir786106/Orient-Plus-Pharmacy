@@ -89,3 +89,7 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+### V8.1 public service discovery
+- [x] Add clearly unavailable delivery and payment-method previews using shared panels and original illustration.
+- [ ] Verify Flutter responsive widget assertions and visual layout; connected delivery/payment remains gated by server acceptance.
