@@ -56,7 +56,7 @@ async function exactRun(workflow, jobs, selectedId){
   requireJobs(result.jobs,jobs);
   return run;
 }
-const verificationJobs=['security','dart','flutter (admin_app)','flutter (customer_app)','flutter (orient_plus_app)','database','transactional'];
+const verificationJobs=['security','dart','flutter','flutter (admin_app)','flutter (customer_app)','flutter (orient_plus_app)','database','transactional'];
 const nativeJobs=['unified-android','unified-windows','verify'];
 await resolveTag();
 requireMainHistory(await json('/compare/'+revision+'...main'),revision);
