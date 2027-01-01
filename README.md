@@ -4,7 +4,7 @@
 
 **AI-powered pharmacy management and online delivery — one unified application for every role.**
 
-![Version](https://img.shields.io/badge/version-0.7.0--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-337%2F337-0B8F75)
+![Version](https://img.shields.io/badge/version-0.7.0--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-340%2F340-0B8F75)
 
 > Development prototype. Default build uses synthetic data. No real prescriptions, dispensing, payments or customer records. Connected read-only mode is experimental; production acceptance is not complete.
 
@@ -92,3 +92,11 @@ Ordinary pushes on the development branch run verification and native demo build
 
 ### Phase 8A identity checkpoint
 The private provider identity registry is source-implemented, with 16 additional database assertions prepared. Existing authentication remains unchanged pending isolated runtime verification and migration of all authorization paths. See [identity architecture](docs/architecture/provider-identity-registry.md). No beta release or hosted provider activation is claimed.
+
+## Phase 8QA early review
+- [Functional audit](docs/testing/application-functional-audit.md)
+- [Screen inventory](docs/testing/screen-inventory.md) and [feature matrix](docs/testing/feature-completion-matrix.md)
+- [Personal testing guide](docs/testing/user-acceptance-report.md) and [known limitations](docs/testing/known-issues.md)
+- [Manual test cases](docs/testing/manual-test-cases.md)
+
+Demo checkout, prescription upload and clinical approval are intentionally disabled. No connected beta, live payments, or personal acceptance claimed. The previous exact-source 340/100 checks are historical; updated CI results are tracked in PR #1.
