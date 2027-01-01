@@ -26,6 +26,15 @@ export function requireRun(run, {workflowId, revision, repository}) {
   return run;
 }
 
+// Only publish a reviewed release commit contained in main; no release from a side branch alone.
+export function requireMainHistory(comparison, revision) {
+  assertRevision(revision);
+  if (!comparison || comparison.base_commit?.sha !== revision ||
+      comparison.merge_base_commit?.sha !== revision || comparison.behind_by !== 0 ||
+      !['ahead','identical'].includes(comparison.status))
+    throw Error('Exact release source must be in main history');
+}
+
 export function requireJobs(jobs, required) {
   if(!Array.isArray(jobs) || required.some(name=>
     jobs.filter(j=>j.name===name && j.status==='completed' && j.conclusion==='success').length!==1))
