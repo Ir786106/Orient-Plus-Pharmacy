@@ -224,3 +224,7 @@ Local regression re-executed: 340/340 Dart smoke checks, core analyzer clean, st
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+## V8.1 - public service information (2027-01-02)
+- Added responsive read-only delivery lifecycle and payment capability cards, with navigation to the service section. All payment methods and delivery tracking remain unavailable; no business or identity writes.
+- Extended six responsive landing widget scenarios to verify service labels. Local 343/343 domain checks, core analysis, static SQL structure and 21/21 packaging fixtures passed; changed Dart formatting clean (Flutter lint package unavailable). Flutter widget execution and new exact-source CI pending. No new version, release, build or hosted configuration.
