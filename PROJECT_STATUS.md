@@ -142,3 +142,17 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Local packaging/release tests: 19/19 (five existing plus 14 new) passed; three workflow YAML files parsed. All 337 existing domain/contract/lexical checks rerun and passed, core analysis clean; 52 Dart files unchanged by formatting (local Flutter lint dependency warnings remain), static SQL structure passed. Corrected exact-source CI must finish before acceptance. Local Git remains unborn with Schannel SEC_E_NO_CREDENTIALS; no forced history changes.
 - PR #2 exactly duplicated PR #1 (same source/base, 20 commits/116 changed paths); no unique code/inline threads, author comment preserved. Closed without merge; original checkpoint branch retained. CodeRabbit skipped draft/low-star auto review; no findings or completed review claimed. PR #1 remains draft.
 - Detailed root causes, controlled release checklist and limitations: docs/deployment/github-release.md. Next after corrected CI: canonical identity PostgreSQL mapping, secure issuer/subject resolver and effective RLS/RPC/storage migration; no hosted changes.
+
+## Phase 8A - private identity registry checkpoint (2027-01-01)
+- Added migration 20261231000800_provider_identity_registry.sql: exact provider/issuer/subject namespace and private, RLS-enabled registry tied to existing profile UUIDs, constrained uniqueness and revocation; no client or generic service-role access.
+- Added 16 disposable pgTAP assertions and extended the explicit database manifests/runners and CI. The total is now 100 planned assertions; 84 were previously CI-verified, new runtime verification pending.
+- Existing authorization and profile provisioning are intentionally unchanged. Firebase third-party activation, canonical-only provisioning, server token verification, consent-based linking, and effective RLS/RPC/storage migration remain gated.
+- WSL status/list access denied; WSL version option unsupported. Docker client/Compose installed but no engine connection, configuration denied. No local database migration executed. Local Git is unborn, do not reconstruct history.
+- See docs/architecture/provider-identity-registry.md for constraints and remaining safety gates.
+
+Local verification: 340/340 Dart smoke/contract/lexical checks passed; core
+static analysis reports no issues; static SQL check passed (8 migrations, 42
+public tables, 35 controlled definer functions); 19/19 Node packaging/release
+fixtures passed. Independent Node check confirmed all four SQL plans total 100.
+The Python launcher is inaccessible, so the Python manifest/security scanner
+could not execute locally. New database assertions are not runtime-verified.
