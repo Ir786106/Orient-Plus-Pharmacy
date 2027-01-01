@@ -104,3 +104,8 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - [x] Fix V9.1 analyzer diagnostic in source; CI acceptance pending.
 - [ ] Reconcile existing registrations with authorized FlutterFire CLI, create full native runners, resolve compatible Firebase dependencies and verify initialization in isolation. Verify Windows support first.
 - [ ] Complete trusted canonical provider mapping, all effective authorization gates, genuine customer email action flows, Google OAuth, staff MFA, FCM and platform-specific tests before activation. Exact-source package/release and installation remain separate.
+
+### V9.3 public information and OAuth setup
+- [x] Build 15 direct routes in English + Urdu, isolated static preview, policy drafts and seven static checks.
+- [ ] Owner/legal/translation review, real browser accessibility/visual and HTTPS preview verification; inspect existing Hosting target, then authorized publication.
+- [ ] Confirm Google test user/scopes/client/branding/domain ownership, secure provider secret entry only after canonical auth and authorization acceptance. No hosted Supabase changes or release without separate gates.
