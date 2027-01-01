@@ -68,3 +68,8 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - [x] Add private provider registry source and 16 pgTAP assertions; preserve all existing profile identifiers and previous migrations.
 - [ ] Execute eight migrations and 100 pgTAP assertions in isolated runtime; verify no legacy authorization regression.
 - [ ] Decouple canonical profile creation, implement trusted token verification and consent-based linking, migrate every authorization path, and test revocation and linking races before external JWT activation.
+
+### Phase 8QA early review (Master V4)
+- [x] Initial screen/feature audit, defect triage, owner guide, duplicate PR cleanup.
+- [ ] Verify new all-role, validation and mobile cart widget tests and new review native artifacts.
+- [ ] Actual installed app startup, every screen/manual UAT, connected beta security and business acceptance.
