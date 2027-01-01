@@ -1,12 +1,13 @@
 name: orient_plus_app
 description: Unified Orient Plus Pharmacy application.
-version: 0.7.1+71
+version: 0.7.2+72
 publish_to: none
 environment:
   sdk: '>=3.7.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
+  shared_preferences: ^2.5.3
   flutter_riverpod: ^2.6.1
   go_router: ^14.8.1
   orient_core:

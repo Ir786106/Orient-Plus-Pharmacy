@@ -13,6 +13,8 @@ import 'package:orient_admin_app/procurement_pages.dart';
 import 'package:orient_admin_app/business_pages.dart';
 import 'package:orient_customer_app/main.dart' as retail;
 
+import 'public_experience.dart';
+
 class UnifiedDemoApp extends StatefulWidget {
   const UnifiedDemoApp({super.key});
   @override
@@ -31,9 +33,16 @@ class _UnifiedDemoAppState extends State<UnifiedDemoApp> {
         theme: OrientTheme.build(Brightness.light),
         darkTheme: OrientTheme.build(Brightness.dark),
         debugShowCheckedModeBanner: false,
-        home: DemoWelcome(
-          onSelect: (value) => setState(() {
-            role = value;
+        home: PublicJourney(
+          rolePicker: (back) => DemoWelcome(
+            onBack: back,
+            onSelect: (value) => setState(() {
+              role = value;
+              generation++;
+            }),
+          ),
+          onCustomer: () => setState(() {
+            role = WorkspaceRole.customer;
             generation++;
           }),
         ),
@@ -63,10 +72,21 @@ class _UnifiedDemoAppState extends State<UnifiedDemoApp> {
 }
 
 class DemoWelcome extends StatelessWidget {
-  const DemoWelcome({super.key, required this.onSelect});
+  const DemoWelcome({super.key, required this.onSelect, this.onBack});
+  final VoidCallback? onBack;
   final ValueChanged<WorkspaceRole> onSelect;
   @override
   Widget build(BuildContext context) => Scaffold(
+    appBar: onBack == null
+        ? null
+        : AppBar(
+            leading: IconButton(
+              tooltip: 'Back to public preview',
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+            ),
+            title: const Text('Demo workspaces'),
+          ),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
