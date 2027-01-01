@@ -4,7 +4,7 @@
 
 **AI-powered pharmacy management and online delivery — one unified application for every role.**
 
-![Version](https://img.shields.io/badge/version-0.7.1--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-343%2F343-0B8F75)
+![Version](https://img.shields.io/badge/version-0.7.2--candidate-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-343%2F343-0B8F75)
 
 > Development prototype. Default build uses synthetic data. No real prescriptions, dispensing, payments or customer records. Connected read-only mode is experimental; production acceptance is not complete.
 
@@ -110,3 +110,8 @@ Demo checkout, prescription upload and clinical approval are intentionally disab
 - 0.7.1+71 adds publication readiness, main-history verification and a release installation guide. The release must be a demo prerelease; no connected beta, real payments, external identity activation, hosted migration or clinical readiness.
 - Canonical native lineage and private lookup are implemented in SQL; full authorization migration, trusted JWT verification, Firebase email/password and Supabase Google still gated. OrientRx-LM/OCR training and merchant integrations are pending. See [local Docker and WSL setup](docs/setup/local-supabase.md), [Windows setup](docs/setup/windows-development.md), [development roadmap](DEVELOPMENT_ROADMAP.md), and [release instructions](docs/deployment/github-release.md). Real UI screenshots will be added only after actual capture.
 
+
+## V8 — Premium public experience (0.7.2+72 candidate)
+- Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
+- Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
+- New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
