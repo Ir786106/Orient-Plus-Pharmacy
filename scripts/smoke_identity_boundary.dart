@@ -21,6 +21,7 @@ const expected = <String, List<int>>{
   '20261229000600_procurement_pos.sql': [6, 0, 0],
   '20261229000700_security_integrity.sql': [2, 0, 0],
   '20261231000800_provider_identity_registry.sql': [0, 0, 0],
+  '20270101000900_canonical_native_lineage.sql': [0, 0, 2],
 };
 
 final patterns = [
