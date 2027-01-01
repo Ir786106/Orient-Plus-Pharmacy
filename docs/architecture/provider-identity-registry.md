@@ -55,3 +55,9 @@ public tables, 35 controlled definer functions); 19/19 Node packaging/release
 fixtures passed. Independent Node check confirmed all four SQL plans total 100.
 The Python launcher is inaccessible, so the Python manifest/security scanner
 could not execute locally. New database assertions are not runtime-verified.
+
+## Phase 8B.1 - canonical native lineage checkpoint (2027-01-01)
+- Ninth additive migration preserves existing profile UUIDs and native deletion protection by backfilling restricted native bindings before dropping the direct profile FK to auth users. Native signup atomically creates the profile and lineage; a collision rejects rather than links. Independent canonical profiles no longer require fabricated auth users.
+- Added owner-only private post-verification lookup: exact provider/issuer/subject comparison, native lineage and ban check, mapping revocation and deployment-issuer match. This is not a JWT verifier or a connected session resolver; no external provisioning/linking, account-wide disable or policy/RPC/storage migration is enabled. Existing 48 direct native authorization references remain a hard gate.
+- Added 22 rollback-scoped pgTAP assertions (122 total planned), explicit CI and local test manifests, and updated immutable migration inventory (343 domain checks including 30 lexical checks). Local 343/343 Dart checks, core analyzer clean, 19/19 Node fixtures, static SQL structure passed (9 migrations, 42 public tables, 37 controlled definer declarations). Runtime SQL acceptance pending isolated CI.
+- Latest review build at 45a35a73dbc2a5c0cd8126e79794e633ead5cdc3bbf10688b269a7b742ec5d63 remains verified: native and verification CI passed; no new app source binary, version or release. Windows Git transport still fails Schannel SEC_E_NO_CREDENTIALS; GitHub CLI reports invalid token. Connector retrieved CI archive references but local transfer failed; no verified local package installed. No hosted database/provider changes.
