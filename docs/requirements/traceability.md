@@ -86,3 +86,10 @@ Phase 6C execution evidence: 84/84 pgTAP assertions passed against a disposable 
 | Release and README | CI, docs/assets, README | Conceptual graphics; verified release assets pending |
 
 Phase 7 execution: 293 domain smoke checks, 5 unified widget checks, 84 pgTAP, 24 Auth/REST, transactional concurrency, web and both actual unified packages, checksum validation and release readback passed at 0aa1369. Release is synthetic demo only. Clinical workflow, actual connected staff UI and device startup remain incomplete.
+
+## Phase 8A identity registry
+| Requirement | Evidence | Status |
+|---|---|---|
+| Provider identity namespace and collision protection | 20261231000800_provider_identity_registry.sql; identity_registry.test.sql | Source implemented; 16 new database assertions pending runtime |
+| No client identity mapping changes | Private schema, explicit revokes, RLS with no policies | Source implemented; runtime pending |
+| Canonical account creation and linking, full authorization migration | provider-identity-registry.md | Pending; external JWT activation prohibited |
