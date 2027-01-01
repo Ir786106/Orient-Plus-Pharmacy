@@ -93,3 +93,8 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 ### V8.1 public service discovery
 - [x] Add clearly unavailable delivery and payment-method previews using shared panels and original illustration.
 - [ ] Verify Flutter responsive widget assertions and visual layout; connected delivery/payment remains gated by server acceptance.
+
+### V9.1 authentication wireflow
+- [x] Source implementation AU01–AU05, responsive welcome and independent synthetic guest path; connected entry without demo fallback.
+- [x] AU08 staff blocked screen and AU14 recovery instruction state; no fake challenge or success.
+- [ ] Verify widget tests and manual mobile/desktop screenshots. Complete authoritative provider token verification, canonical identity, MFA backend enforcement, signup/email recovery callbacks, AU10–12 and AU15–16; exact-source native builds and separately authorized release.
