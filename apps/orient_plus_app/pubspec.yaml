@@ -1,6 +1,6 @@
 name: orient_plus_app
 description: Unified Orient Plus Pharmacy application.
-version: 0.7.0+70
+version: 0.7.1+71
 publish_to: none
 environment:
   sdk: '>=3.7.0 <4.0.0'
