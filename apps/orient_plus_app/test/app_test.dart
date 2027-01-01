@@ -3,12 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:orient_plus_app/app.dart';
 import 'package:orient_core/workspaces.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:orient_plus_app/public_experience.dart';
+
+Future<void> enterPicker(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({onboardingKey: true});
+  await tester.pumpWidget(const UnifiedDemoApp());
+  await tester.pumpAndSettle();
+  final picker = find.text('Explore demo workspaces');
+  await tester.ensureVisible(picker);
+  await tester.tap(picker);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('customer enters shared app and cannot open admin routes', (
     tester,
   ) async {
-    await tester.pumpWidget(const UnifiedDemoApp());
+    await enterPicker(tester);
+    await tester.scrollUntilVisible(find.text('Customer'), 160);
     await tester.tap(find.text('Customer'));
     await tester.pumpAndSettle();
     expect(find.text('Your pharmacy, closer to home'), findsOneWidget);
@@ -18,7 +31,7 @@ void main() {
     expect(find.text('Access denied'), findsWidgets);
     await tester.tap(find.byTooltip('Exit workspace'));
     await tester.pumpAndSettle();
-    expect(find.text('One pharmacy. Every workspace.'), findsOneWidget);
+    expect(find.text('Your Health. Our Priority.'), findsOneWidget);
   });
   for (final role in WorkspaceRole.values) {
     testWidgets('opens ${role.label} workspace', (tester) async {
@@ -26,7 +39,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const UnifiedDemoApp());
+      await enterPicker(tester);
       await tester.scrollUntilVisible(find.text(role.label), 260);
       await tester.tap(find.text(role.label));
       await tester.pumpAndSettle();
@@ -42,7 +55,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(const UnifiedDemoApp());
+    await enterPicker(tester);
+    await tester.scrollUntilVisible(find.text('Customer'), 160);
     await tester.tap(find.text('Customer'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Browse'));
