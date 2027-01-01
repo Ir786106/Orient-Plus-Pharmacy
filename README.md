@@ -115,3 +115,6 @@ Demo checkout, prescription upload and clinical approval are intentionally disab
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+### Public service information (V8.1 checkpoint)
+The synthetic landing page now includes a responsive delivery lifecycle and explicit planned/unconfigured payment-method information. It does not initiate payments, delivery or prescription processing. New widget assertions await exact-source CI; no new public release is implied.
