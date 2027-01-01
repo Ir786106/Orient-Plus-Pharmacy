@@ -156,6 +156,7 @@ jobs:
           supabase test db supabase/tests/phase5b/security.test.sql --local
           supabase test db supabase/tests/phase5b/procurement.test.sql --local
           supabase test db supabase/tests/phase8/identity_registry.test.sql --local
+          supabase test db supabase/tests/phase8/canonical_native_lineage.test.sql --local
   transactional:
     runs-on: ubuntu-latest
     timeout-minutes: 30
