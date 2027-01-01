@@ -32,6 +32,7 @@ class _PremiumAuthPageState extends State<PremiumAuthPage> {
   late AuthView view = widget.initialView;
   bool busy = false, hidden = true, confirmHidden = true, accepted = false;
   String? message;
+  bool recoveryRequested = false;
 
   @override
   void dispose() {
@@ -48,6 +49,7 @@ class _PremiumAuthPageState extends State<PremiumAuthPage> {
       password.clear();
       confirm.clear();
       message = null;
+      recoveryRequested = false;
       accepted = false;
       hidden = true;
       confirmHidden = true;
@@ -78,10 +80,12 @@ class _PremiumAuthPageState extends State<PremiumAuthPage> {
     try {
       if (view == AuthView.recovery) {
         await widget.gateway!.requestPasswordReset(email.text.trim());
-        if (mounted)
-          setState(
-            () => message = 'If the account exists, check your email for reset instructions.',
-          );
+        if (mounted) {
+          setState(() {
+            recoveryRequested = true;
+            message = 'If the account exists, check your email for reset instructions.';
+          });
+        }
       } else {
         final result = await widget.gateway!.signIn(
           email.text.trim(),
@@ -140,195 +144,245 @@ class _PremiumAuthPageState extends State<PremiumAuthPage> {
       AuthView.signup => 'Validate registration',
       AuthView.recovery => 'Send reset link',
     };
-    final formContent = AutofillGroup(
-      child: Form(
-        key: form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const OrientBrand(),
-            const SizedBox(height: 28),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(switch (view) {
-              AuthView.login => 'Access your authorized pharmacy workspace.',
-              AuthView.signup => 'Preview customer registration. Staff accounts require authorized provisioning.',
-              AuthView.recovery =>
-                'Enter your email to request secure reset instructions.',
-            }),
-            const SizedBox(height: 14),
-            Text(
-              widget.label,
-              style: TextStyle(
+    final formContent = recoveryRequested
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const OrientBrand(),
+              const SizedBox(height: 24),
+              Icon(
+                Icons.mark_email_read_outlined,
+                size: 56,
                 color: scheme.primary,
-                fontWeight: FontWeight.w600,
               ),
-            ),
-            const SizedBox(height: 20),
-            if (view == AuthView.signup) ...[
-              TextFormField(
-                controller: name,
-                enabled: !busy,
-                decoration: const InputDecoration(
-                  labelText: 'Full name',
-                  prefixIcon: Icon(Icons.person_outline),
-                ),
-                validator: (v) =>
-                    (v?.trim().length ?? 0) < 2 ? 'Enter your name' : null,
+              const SizedBox(height: 16),
+              Text(
+                'Check your email',
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const SizedBox(height: 12),
-            ],
-            TextFormField(
-              controller: email,
-              enabled: !busy,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: widget.gateway == null || view == AuthView.signup
-                  ? null
-                  : const [AutofillHints.email],
-              decoration: const InputDecoration(
-                labelText: 'Email address',
-                prefixIcon: Icon(Icons.mail_outline),
-              ),
-              validator: validateEmail,
-            ),
-            if (view != AuthView.recovery) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: password,
-                enabled: !busy,
-                obscureText: hidden,
-                autofillHints: widget.gateway != null && view == AuthView.login
-                    ? const [AutofillHints.password]
-                    : null,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  suffixIcon: IconButton(
-                    tooltip: hidden ? 'Show password' : 'Hide password',
-                    onPressed: busy
-                        ? null
-                        : () => setState(() => hidden = !hidden),
-                    icon: Icon(
-                      hidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                  ),
-                ),
-                validator: (v) {
-                  if (v == null || v.isEmpty) return 'Password required';
-                  if (view == AuthView.signup && v.length < 12)
-                    return 'Use at least 12 characters';
-                  return null;
-                },
-              ),
-            ],
-            if (view == AuthView.login)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  onPressed: busy ? null : () => change(AuthView.recovery),
-                  child: const Text('Forgot password?'),
-                ),
-              ),
-            if (view == AuthView.signup) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: confirm,
-                enabled: !busy,
-                obscureText: confirmHidden,
-                decoration: InputDecoration(
-                  labelText: 'Confirm password',
-                  suffixIcon: IconButton(
-                    tooltip: confirmHidden
-                        ? 'Show confirmation'
-                        : 'Hide confirmation',
-                    onPressed: busy
-                        ? null
-                        : () => setState(() => confirmHidden = !confirmHidden),
-                    icon: Icon(
-                      confirmHidden
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                  ),
-                ),
-                validator: (v) => v == null || v.isEmpty || v != password.text
-                    ? 'Passwords must match'
-                    : null,
-              ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: accepted,
-                onChanged: busy
-                    ? null
-                    : (v) => setState(() => accepted = v ?? false),
-                title: const Text(
-                  'I understand this is a registration preview',
-                ),
-              ),
-            ],
-            if (message != null) ...[
               const SizedBox(height: 12),
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  message!,
-                  style: TextStyle(color: scheme.onSurface),
+                  message ?? 'If the account exists, check your email for reset instructions.',
                 ),
               ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: busy ? null : submit,
-              child: busy
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(action),
-            ),
-            if (view != AuthView.recovery) ...[
               const SizedBox(height: 12),
-              const OutlinedButton(
-                onPressed: null,
-                child: Text('Continue with Google'),
+              const Text(
+                'Follow the provider email instructions. This screen does not verify recovery or grant access. If the link is invalid or expired, restart recovery.',
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: Text(
-                  'Google sign-in is not yet configured or authorized.',
-                  textAlign: TextAlign.center,
-                ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: busy ? null : () => change(AuthView.login),
+                child: const Text('Back to sign in'),
+              ),
+              TextButton(
+                onPressed: busy ? null : () => change(AuthView.recovery),
+                child: const Text('Restart recovery'),
               ),
             ],
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: busy
-                  ? null
-                  : () => change(
-                      view == AuthView.login ? AuthView.signup : AuthView.login,
+          )
+        : AutofillGroup(
+            child: Form(
+              key: form,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const OrientBrand(),
+                  const SizedBox(height: 28),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(switch (view) {
+                    AuthView.login =>
+                      'Access your authorized pharmacy workspace.',
+                    AuthView.signup => 'Preview customer registration. Staff accounts require authorized provisioning.',
+                    AuthView.recovery =>
+                      'Enter your email to request secure reset instructions.',
+                  }),
+                  const SizedBox(height: 14),
+                  Text(
+                    widget.label,
+                    style: TextStyle(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
                     ),
-              child: Text(
-                view == AuthView.login
-                    ? 'Create an account'
-                    : 'Return to login',
+                  ),
+                  const SizedBox(height: 20),
+                  if (view == AuthView.signup) ...[
+                    TextFormField(
+                      controller: name,
+                      enabled: !busy,
+                      decoration: const InputDecoration(
+                        labelText: 'Full name',
+                        prefixIcon: Icon(Icons.person_outline),
+                      ),
+                      validator: (v) => (v?.trim().length ?? 0) < 2
+                          ? 'Enter your name'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  TextFormField(
+                    controller: email,
+                    enabled: !busy,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints:
+                        widget.gateway == null || view == AuthView.signup
+                        ? null
+                        : const [AutofillHints.email],
+                    decoration: const InputDecoration(
+                      labelText: 'Email address',
+                      prefixIcon: Icon(Icons.mail_outline),
+                    ),
+                    validator: validateEmail,
+                  ),
+                  if (view != AuthView.recovery) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: password,
+                      enabled: !busy,
+                      obscureText: hidden,
+                      autofillHints:
+                          widget.gateway != null && view == AuthView.login
+                          ? const [AutofillHints.password]
+                          : null,
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          tooltip: hidden ? 'Show password' : 'Hide password',
+                          onPressed: busy
+                              ? null
+                              : () => setState(() => hidden = !hidden),
+                          icon: Icon(
+                            hidden
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      ),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Password required';
+                        if (view == AuthView.signup && v.length < 12)
+                          return 'Use at least 12 characters';
+                        return null;
+                      },
+                    ),
+                  ],
+                  if (view == AuthView.login)
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: TextButton(
+                        onPressed: busy
+                            ? null
+                            : () => change(AuthView.recovery),
+                        child: const Text('Forgot password?'),
+                      ),
+                    ),
+                  if (view == AuthView.signup) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: confirm,
+                      enabled: !busy,
+                      obscureText: confirmHidden,
+                      decoration: InputDecoration(
+                        labelText: 'Confirm password',
+                        suffixIcon: IconButton(
+                          tooltip: confirmHidden
+                              ? 'Show confirmation'
+                              : 'Hide confirmation',
+                          onPressed: busy
+                              ? null
+                              : () => setState(
+                                  () => confirmHidden = !confirmHidden,
+                                ),
+                          icon: Icon(
+                            confirmHidden
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
+                        ),
+                      ),
+                      validator: (v) =>
+                          v == null || v.isEmpty || v != password.text
+                          ? 'Passwords must match'
+                          : null,
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: accepted,
+                      onChanged: busy
+                          ? null
+                          : (v) => setState(() => accepted = v ?? false),
+                      title: const Text(
+                        'I understand this is a registration preview',
+                      ),
+                    ),
+                  ],
+                  if (message != null) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        message!,
+                        style: TextStyle(color: scheme.onSurface),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: busy ? null : submit,
+                    child: busy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(action),
+                  ),
+                  if (view != AuthView.recovery) ...[
+                    const SizedBox(height: 12),
+                    const OutlinedButton(
+                      onPressed: null,
+                      child: Text('Continue with Google'),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Google sign-in is not yet configured or authorized.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () => change(
+                            view == AuthView.login
+                                ? AuthView.signup
+                                : AuthView.login,
+                          ),
+                    child: Text(
+                      view == AuthView.login
+                          ? 'Create an account'
+                          : 'Return to login',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: privacy,
+                    child: const Text('Privacy and terms preview'),
+                  ),
+                ],
               ),
             ),
-            TextButton(
-              onPressed: privacy,
-              child: const Text('Privacy and terms preview'),
-            ),
-          ],
-        ),
-      ),
-    );
+          );
 
     return Scaffold(
       appBar: AppBar(
