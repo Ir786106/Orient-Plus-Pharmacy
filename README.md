@@ -124,3 +124,6 @@ Native first-launch journey now uses exactly three onboarding slides followed by
 
 ### V9.2 Firebase client configuration checkpoint
 Existing Android, iOS and Web configuration values were validated offline; no public config keys are committed. The private draft is not imported into Flutter and provider activation remains gated. See [Firebase and OAuth setup](docs/setup/firebase-v9.2.md). Eight offline registration checks added; existing domain regression remains 343/343. V9.1 Flutter analyzer diagnostic fixed in source, exact-source rerun pending.
+
+### V9.3 public information site
+A lightweight, framework-free public website provides 15 English/Urdu routes (30 HTML pages) with gated account information and draft policies. No connected data or login, no hosting deployed. See [public website and OAuth setup](docs/setup/public-site-v9.3.md). Existing unified Flutter app is unchanged.
