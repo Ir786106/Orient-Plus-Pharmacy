@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orient_plus_app/app.dart';
+import 'package:orient_plus_app/connected.dart';
 import 'package:orient_plus_app/premium_auth.dart';
 import 'package:orient_plus_app/public_experience.dart';
 import 'package:orient_core/backend.dart';
@@ -26,8 +27,46 @@ class TestAuth implements AuthGateway {
 }
 
 void main() {
+  testWidgets('connected onboarding guest fails closed without demo fallback', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final gateway = TestAuth();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConnectedEntry(gateway: gateway, label: 'Local test'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Find Medicines Easily'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore demo workspaces'), findsNothing);
+    await tester.ensureVisible(find.text('Browse as guest'));
+    await tester.tap(find.text('Browse as guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('Public catalogue unavailable'), findsOneWidget);
+    expect(gateway.attempts, 0);
+  });
+  testWidgets('unverified staff assurance presents no privileged workspace', (
+    tester,
+  ) async {
+    var signedOut = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StaffAssuranceGate(onSignOut: () => signedOut = true),
+        ),
+      ),
+    );
+    expect(find.text('Staff verification required'), findsOneWidget);
+    expect(find.byType(ConnectedStaffRead), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Sign out and return to login'));
+    expect(signedOut, true);
+  });
   testWidgets(
-    'four onboarding pages, skip persistence and no automatic role grant',
+    'three onboarding pages, separate welcome and returning sign in',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(390, 844);
@@ -36,11 +75,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(const UnifiedDemoApp());
       await tester.pumpAndSettle();
-      expect(find.text('Healthcare, Closer to You'), findsOneWidget);
+      expect(find.text('Find Medicines Easily'), findsOneWidget);
       for (final title in [
-        'Your Medicines, Delivered',
         'Upload Your Prescription',
-        'Manage Your Pharmacy Needs',
+        'Medicines at Your Doorstep',
       ]) {
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
@@ -48,7 +86,14 @@ void main() {
       }
       await tester.tap(find.text('Get started'));
       await tester.pumpAndSettle();
+      expect(find.text('Welcome to Orient Plus Pharmacy'), findsOneWidget);
+      expect(find.byType(PageView), findsNothing);
+      await tester.ensureVisible(find.text('Browse as guest'));
+      await tester.tap(find.text('Browse as guest'));
+      await tester.pumpAndSettle();
       expect(find.text('Your Health. Our Priority.'), findsOneWidget);
+      expect(find.text('Explore demo workspaces'), findsNothing);
+      expect(find.text('Customer demo'), findsNothing);
       expect(
         (await SharedPreferences.getInstance()).getBool(onboardingKey),
         true,
@@ -57,10 +102,32 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(const UnifiedDemoApp());
       await tester.pumpAndSettle();
-      expect(find.text('Your Health. Our Priority.'), findsOneWidget);
+      expect(find.text('Welcome back'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('skip opens welcome with signup and login navigation only', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const UnifiedDemoApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to Orient Plus Pharmacy'), findsOneWidget);
+    await tester.ensureVisible(find.text('Create customer account'));
+    await tester.tap(find.text('Create customer account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Validate registration'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.byTooltip('Exit workspace'), findsNothing);
+  });
 
   testWidgets('Urdu onboarding changes direction and controls', (tester) async {
     await tester.pumpWidget(MaterialApp(home: _LanguageFixture()));
@@ -82,6 +149,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       SharedPreferences.setMockInitialValues({onboardingKey: true});
       await tester.pumpWidget(const UnifiedDemoApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Browse as guest'));
+      await tester.tap(find.text('Browse as guest'));
       await tester.pumpAndSettle();
       expect(find.text('Your Health. Our Priority.'), findsOneWidget);
       expect(find.text('Delivery and payment services'), findsOneWidget);
@@ -132,6 +204,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(gateway.resets, ['tester@example.invalid']);
       expect(find.textContaining('If the account exists'), findsOneWidget);
+      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.text('Reset password'), findsNothing);
+      expect(find.text('Back to sign in'), findsOneWidget);
     },
   );
 
