@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {version} from './native_version.mjs';
 import {verifyBundle} from './verify_native_artifacts.mjs';
-import {releaseAuthorization,requireRun,requireJobs,releaseLookup,publishOnce} from './release_policy.mjs';
+import {releaseAuthorization,requireRun,requireMainHistory,requireJobs,releaseLookup,publishOnce} from './release_policy.mjs';
 
 const repository=process.env.GITHUB_REPOSITORY;
 const revision=process.env.GITHUB_SHA;
@@ -59,6 +59,7 @@ async function exactRun(workflow, jobs, selectedId){
 const verificationJobs=['security','dart','flutter (admin_app)','flutter (customer_app)','flutter (orient_plus_app)','database','transactional'];
 const nativeJobs=['unified-android','unified-windows','verify'];
 await resolveTag();
+requireMainHistory(await json('/compare/'+revision+'...main'),revision);
 const verification=await exactRun('local-verification.yml',verificationJobs,
   process.argv[2]==='publish'?process.env.VERIFICATION_RUN:undefined);
 const native=await exactRun('application-builds.yml',nativeJobs,
@@ -80,8 +81,14 @@ if(process.argv[2]==='select'){
   fs.writeFileSync(notes,'# Orient Plus Pharmacy '+tag+'\nSource revision: '+revision+
     '\nSynthetic demonstration only. Debug/test-signed APK; unsigned Windows portable app. '+
     'Installation and device launch not tested. Not approved for clinical use or real pharmacy transactions.\n',{flag:'wx'});
+  const installation=path.join('dist','INSTALLATION_GUIDE.md');
+  fs.writeFileSync(installation,'# Orient Plus Pharmacy '+tag+' - installation\n'+
+    'Exact source: '+revision+'\nCompare downloaded packages against SHA256SUMS.txt and BUILD_MANIFEST.json before use.\n'+
+    'Android: install the debug APK on an authorized test device only; follow normal OS installation permissions.\n'+
+    'Windows: extract the entire portable ZIP into a fresh version-specific folder and open orient_plus_app.exe; retain DLLs and data together. No setup installer is supplied.\n'+
+    'Both packages are synthetic demonstration software; Windows is unsigned. Do not bypass platform protections, enter real patient/payment data or perform clinical fulfillment. Device installation and manual acceptance are not guaranteed.\n',{flag:'wx'});
   const paths=[...manifest.artifacts.map(m=>path.join('dist',m.path)),path.join('dist','SHA256SUMS.txt'),
-    path.join('dist','BUILD_MANIFEST.json'),notes];
+    path.join('dist','BUILD_MANIFEST.json'),notes,installation];
   const assets=paths.map(file=>{
     const bytes=fs.readFileSync(file);
     return {name:path.basename(file),size:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
