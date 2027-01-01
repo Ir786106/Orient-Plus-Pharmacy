@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 abstract final class OrientColors {
-  static const primary = Color(0xFF0B8F75);
+  static const primary = Color(0xFF087F5B);
   static const deepGreen = Color(0xFF075E54);
   static const secondary = Color(0xFF13B8A6);
-  static const background = Color(0xFFF5F8F7);
-  static const ink = Color(0xFF142B2A);
+  static const background = Color(0xFFF6F9F8);
+  static const ink = Color(0xFF142B25);
+  static const mint = Color(0xFFE9F8F1);
+  static const freshGreen = Color(0xFF2DCB83);
+  static const navy = Color(0xFF102638);
+  static const medical = Color(0xFF0E7490);
   static const muted = Color(0xFF64748B);
   static const warning = Color(0xFFF59E0B);
   static const error = Color(0xFFDC2626);
@@ -17,7 +21,7 @@ abstract final class OrientTheme {
       seedColor: OrientColors.primary,
       brightness: brightness,
       primary: brightness == Brightness.light
-          ? OrientColors.deepGreen
+          ? OrientColors.primary
           : const Color(0xFF76D7BF),
     );
     return ThemeData(
