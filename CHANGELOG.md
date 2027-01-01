@@ -79,3 +79,10 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Existing authorization and profile provisioning are intentionally unchanged. Firebase third-party activation, canonical-only provisioning, server token verification, consent-based linking, and effective RLS/RPC/storage migration remain gated.
 - WSL status/list access denied; WSL version option unsupported. Docker client/Compose installed but no engine connection, configuration denied. No local database migration executed. Local Git is unborn, do not reconstruct history.
 - See docs/architecture/provider-identity-registry.md for constraints and remaining safety gates.
+
+## Phase 8QA - Master V4 initial audit and early review checkpoint (2027-01-01)
+- Verified baseline cd45d04e3c3aefee874233c96acb3df20e366647f361619c01a259c3bb9e53dc. PR #3 had identical source/base to PR #1, no unique changes; owner authorized closure; closed unmerged, branch preserved. Primary PR #1 draft.
+- Added six testing documents: source audit, 32 top-level surfaces, 26 grouped features, known issues, manual scenario cases, owner UAT/install guide. No personal acceptance or total completion percentage claimed.
+- Fixed source-confirmed login validation (blank sign-in and malformed password reset); added two mock-gateway widget tests. Expanded role entry coverage to all 14 roles and added one mobile customer browse/cart/checkout-gate test. Exact-source widget rerun pending CI. No clinical/payment/auth identity activation.
+- Local Flutter version/devices and actual Chrome startup attempt did not complete, were stopped. Direct Dart available; local device/startup unverified. WSL/Docker blockers from prior session remain unresolved; use CI.
+- Existing v0.7.0-demo unchanged; new review artifacts requested through ordinary exact-source native CI, not release publication. Canonical provisioning/resolver/RLS migration remains next security milestone.
