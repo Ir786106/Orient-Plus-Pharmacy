@@ -20,6 +20,7 @@ const expected = <String, List<int>>{
   '20261229000500_administration_clinical.sql': [9, 0, 0],
   '20261229000600_procurement_pos.sql': [6, 0, 0],
   '20261229000700_security_integrity.sql': [2, 0, 0],
+  '20261231000800_provider_identity_registry.sql': [0, 0, 0],
 };
 
 final patterns = [
