@@ -72,3 +72,10 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 
 ## Unreleased — Phase 8A.3 CI/CD repair (2026-12-31)
 - Separate routine artifact builds from intentional tagged development publication. Source version read from unified pubspec, exact SHA fetch first with verified-ref fallback, artifact run-attempt isolation, checksum and version gates, existing-release no-op only for identical bytes. Added 14 release-policy fixture tests. Existing demo assets unchanged; no new release or version bump.
+
+## Phase 8A - private identity registry checkpoint (2027-01-01)
+- Added migration 20261231000800_provider_identity_registry.sql: exact provider/issuer/subject namespace and private, RLS-enabled registry tied to existing profile UUIDs, constrained uniqueness and revocation; no client or generic service-role access.
+- Added 16 disposable pgTAP assertions and extended the explicit database manifests/runners and CI. The total is now 100 planned assertions; 84 were previously CI-verified, new runtime verification pending.
+- Existing authorization and profile provisioning are intentionally unchanged. Firebase third-party activation, canonical-only provisioning, server token verification, consent-based linking, and effective RLS/RPC/storage migration remain gated.
+- WSL status/list access denied; WSL version option unsupported. Docker client/Compose installed but no engine connection, configuration denied. No local database migration executed. Local Git is unborn, do not reconstruct history.
+- See docs/architecture/provider-identity-registry.md for constraints and remaining safety gates.
