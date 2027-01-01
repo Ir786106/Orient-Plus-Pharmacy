@@ -102,3 +102,7 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+## 0.7.2 - V8.1 service information checkpoint (2027-01-02)
+- Added responsive delivery and payment availability section and navigation in the synthetic public landing. No real transactions enabled.
+- Local 343 domain and 21 packaging checks passed; new widget assertions pending Flutter runtime verification.
