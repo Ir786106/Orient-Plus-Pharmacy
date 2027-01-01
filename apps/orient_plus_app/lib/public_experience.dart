@@ -523,9 +523,9 @@ class CareWelcome extends StatelessWidget {
                         )
                       : Column(
                           children: [
-                            const ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: 360),
-                              child: CareArt(scene: CareScene.pharmacy),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: const CareArt(scene: CareScene.pharmacy),
                             ),
                             const SizedBox(height: 24),
                             copy,
