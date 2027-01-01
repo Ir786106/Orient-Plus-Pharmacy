@@ -63,3 +63,8 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - [x] Diagnose protected existing-release collision and historical checkout/compile failures; separate artifact build and intentional tagged release; local fixture tests.
 - [ ] Confirm all seven development checks and three native jobs at corrected exact revision; intentional release remains untriggered until explicitly authorized.
 - [ ] Canonical identity migration and verified dual authentication, then connected operations and digital payment gates as previously specified.
+
+### Phase 8A registry checkpoint (2027-01-01)
+- [x] Add private provider registry source and 16 pgTAP assertions; preserve all existing profile identifiers and previous migrations.
+- [ ] Execute eight migrations and 100 pgTAP assertions in isolated runtime; verify no legacy authorization regression.
+- [ ] Decouple canonical profile creation, implement trusted token verification and consent-based linking, migrate every authorization path, and test revocation and linking races before external JWT activation.
