@@ -11,7 +11,8 @@ try {
         'supabase/tests/phase5/phase5.test.sql',
         'supabase/tests/phase5b/security.test.sql',
         'supabase/tests/phase5b/procurement.test.sql',
-        'supabase/tests/phase8/identity_registry.test.sql'
+        'supabase/tests/phase8/identity_registry.test.sql',
+        'supabase/tests/phase8/canonical_native_lineage.test.sql'
     )
     $discovered = @(Get-ChildItem supabase/tests -Recurse -File | Where-Object { $_.Extension -in '.sql','.pg' })
     if ($discovered.Count -ne $tests.Count) { throw 'Database test manifest changed; review and update explicit test runner.' }
