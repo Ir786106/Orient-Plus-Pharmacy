@@ -613,19 +613,20 @@ class _AdministrationPageState extends ConsumerState<AdministrationPage> {
                 const Text(
                   'Synthetic identity simulation only — not authentication.',
                 ),
-                DropdownButtonFormField<Actor>(
-                  value: a,
-                  items: [
-                    for (final actor in demoActors)
-                      DropdownMenuItem(
-                        value: actor,
-                        child: Text(actor.role.name),
-                      ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) ref.read(actorProvider.notifier).state = v;
-                  },
-                ),
+                if (ref.watch(legacyActorSwitcherProvider))
+                  DropdownButtonFormField<Actor>(
+                    value: a,
+                    items: [
+                      for (final actor in demoActors)
+                        DropdownMenuItem(
+                          value: actor,
+                          child: Text(actor.role.name),
+                        ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) ref.read(actorProvider.notifier).state = v;
+                    },
+                  ),
                 const Text(
                   'Only the owner can assign non-privileged roles through employee management. Prescription verification requires a qualified pharmacist.',
                 ),
@@ -927,7 +928,7 @@ class _AdministrationPageState extends ConsumerState<AdministrationPage> {
       case 'Audit':
         for (final e
             in d.audit
-                .events(a)
+                .events(a, branch: a.organizationWide ? null : mainBranchId)
                 .reversed
                 .where(
                   (e) => match(
@@ -945,7 +946,9 @@ class _AdministrationPageState extends ConsumerState<AdministrationPage> {
               ),
             ),
           );
-        if (d.audit.events(a).isEmpty)
+        if (d.audit
+            .events(a, branch: a.organizationWide ? null : mainBranchId)
+            .isEmpty)
           widgets.add(const OrientEmpty(label: 'No audit events yet.'));
     }
     return OrientPage(

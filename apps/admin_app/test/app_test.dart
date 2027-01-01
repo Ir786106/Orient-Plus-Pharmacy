@@ -30,7 +30,9 @@ void main() {
     await tester.tap(add);
     await tester.pumpAndSettle();
     final complete = find.text('Complete demo sale');
-    await tester.ensureVisible(complete);
+    await Scrollable.ensureVisible(tester.element(complete), alignment: 0.5);
+    await tester.pumpAndSettle();
+    expect(complete.hitTestable(), findsOneWidget);
     await tester.tap(complete);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Record demo sale'));

@@ -1,0 +1,140 @@
+name: Native demonstration builds
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/**']
+    paths: ['apps/**', 'packages/**', 'scripts/native_*.mjs', 'scripts/verify_native_artifacts.mjs', 'scripts/release_*.mjs', '.github/workflows/application-builds.yml']
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    name: ${{ matrix.app }}-${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [unified]
+        platform: [android, windows]
+        include:
+          - platform: android
+            runner: ubuntu-latest
+          - platform: windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+      - name: Read application version
+        id: version
+        shell: bash
+        run: node scripts/native_version.mjs >> "$GITHUB_OUTPUT"
+      - run: node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs
+      - run: flutter doctor -v
+      - name: Build, validate and package original demo app
+        run: node scripts/native_build.mjs ${{ matrix.app }} ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: OrientPlus-${{ matrix.app }}-${{ matrix.platform }}-${{ steps.version.outputs.version }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/android/*.apk
+            dist/windows/*.zip
+            dist/checksums/*.json
+            dist/checksums/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+  verify:
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Read application version
+        id: version
+        shell: bash
+        run: node scripts/native_version.mjs >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: OrientPlus-unified-*-${{ steps.version.outputs.version }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist
+          merge-multiple: true
+      - run: node scripts/verify_native_artifacts.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: OrientPlus-verified-manifest-${{ steps.version.outputs.version }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/BUILD_MANIFEST.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

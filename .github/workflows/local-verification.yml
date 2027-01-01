@@ -1,0 +1,254 @@
+name: Local development verification
+on:
+  push:
+    branches: [main, 'development/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Domain checks and analysis
+        run: |
+          for suite in scripts/smoke*.dart; do dart "$suite" || exit 1; done
+          dart --suppress-analytics analyze packages/core/lib
+          dart format --output=none --set-exit-if-changed packages apps scripts
+          dart scripts/check_backend_sql.dart
+          node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs
+  flutter-matrix:
+    name: flutter (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [admin_app, customer_app, orient_plus_app]
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+      - name: Dependencies, tests and both web entry points
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+          flutter build web
+          if test -f lib/connected_main.dart; then flutter build web -t lib/connected_main.dart; fi
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '^2'
+      - name: Confirm disposable local configuration
+        run: |
+          grep -q '^project_id = "orient-plus-pharmacy-local"$' supabase/config.toml
+          test ! -e supabase/.temp/project-ref
+      - name: Start fresh local stack
+        run: supabase start >/dev/null
+      - name: Lint and pgTAP (includes RLS, procurement, POS, transfer and ordering)
+        run: |
+          supabase db lint --local --level error
+          python3 scripts/verify_database_manifest.py
+          supabase test db supabase/tests/phase5/phase5.test.sql --local
+          supabase test db supabase/tests/phase5b/security.test.sql --local
+          supabase test db supabase/tests/phase5b/procurement.test.sql --local
+          supabase test db supabase/tests/phase8/identity_registry.test.sql --local
+          supabase test db supabase/tests/phase8/canonical_native_lineage.test.sql --local
+  transactional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: database
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '^2'
+      - name: Start isolated stack for competing sessions
+        run: |
+          grep -q '^project_id = "orient-plus-pharmacy-local"$' supabase/config.toml
+          test ! -e supabase/.temp/project-ref
+          supabase start >/dev/null
+      - name: Execute simultaneous last-unit reservation
+        run: python3 scripts/test_inventory_concurrency_ci.py --confirm-disposable-ci
+      - name: Verify actual Auth and customer REST ordering
+        run: python3 scripts/test_auth_order_ci.py --confirm-disposable-ci
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch event with matching Git object format
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "Invalid event SHA"; exit 1 ;;
+          esac
+          case ${#GITHUB_SHA} in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) echo "Unsupported object format"; exit 1 ;;
+          esac
+          test ! -e .git
+          git check-ref-format "$GITHUB_REF"
+          git init --object-format="$format"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # Try the immutable object first. Some servers only advertise refs.
+          if ! git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"; then
+            echo "Exact object fetch unavailable; trying event ref (must match event SHA)"
+            git -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          fi
+          actual="$(git rev-parse "FETCH_HEAD^{commit}")"
+          printf 'Expected %s; fetched %s (%s)\n' "$GITHUB_SHA" "$actual" "$format"
+          if [[ "$actual" != "$GITHUB_SHA" ]]; then
+            echo "Event ref advanced or target is not the intended commit; refusing alternate source"
+            exit 1
+          fi
+          git checkout --detach "$actual"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Detect common credential signatures and forbidden tracked file types
+        run: python3 scripts/check_public_source.py
+
+  flutter:
+    name: flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ always() }}
+    needs: flutter-matrix
+    steps:
+      - name: Require all Flutter matrix jobs
+        env:
+          MATRIX_RESULT: ${{ needs.flutter-matrix.result }}
+        shell: bash
+        run: test "$MATRIX_RESULT" = success

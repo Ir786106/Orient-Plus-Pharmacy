@@ -1,131 +1,112 @@
+<p align="center"><img src="docs/assets/github-banner.svg" alt="Orient Plus Pharmacy" width="100%"></p>
+
 # Orient Plus Pharmacy
 
-**AI-Powered Pharmacy Management & Online Medicine Delivery System**
+**AI-powered pharmacy management and online delivery — one unified application for every role.**
 
-A modular pharmacy operations and online delivery platform designed for Pakistan, using PKR, Flutter and a planned Supabase/PostgreSQL backend. OrientRx-LM is a separate planned research model for evidence-linked prescription extraction, not an autonomous prescribing system.
+![Version](https://img.shields.io/badge/version-0.7.1--development-0B8F75) ![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B) ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E) ![Domain checks](https://img.shields.io/badge/domain%20checks-343%2F343-0B8F75)
 
-## Development status
+> Development prototype. Default build uses synthetic data. No real prescriptions, dispensing, payments or customer records. Connected read-only mode is experimental; production acceptance is not complete.
 
-| Milestone | Status |
+![Development verification](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/local-verification.yml/badge.svg?branch=development%2Fphase-6)
+
+## Download application
+
+**Latest confirmed published release at this checkpoint: v0.7.0-demo** — one unified application for all synthetic roles. [Release page](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/tag/v0.7.0-demo).
+
+| Platform | Verified download | Size |
+|---|---|---:|
+| Android | [Download unified APK](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/OrientPlus-Pharmacy-v0.7.0-debug.apk) | 159,130,268 bytes |
+| Windows x64 | [Download portable ZIP](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/OrientPlus-Pharmacy-Windows-v0.7.0.zip) | 12,210,651 bytes |
+| Integrity | [SHA256SUMS.txt](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/SHA256SUMS.txt) · [Build manifest](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/BUILD_MANIFEST.json) | |
+| Release notes | [RELEASE_NOTES.md](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases/download/v0.7.0-demo/RELEASE_NOTES.md) | |
+
+Release artifacts were built from exact source commit [0aa1369](https://github.com/Ir786106/Orient-Plus-Pharmacy/commit/0aa1369030eeee57f838a0261546431f69510254f41525c9a9d5cdd204a3dd14). APK uses debug/test signing; Windows portable package is unsigned. Installation/device launch not verified. No production release or store publication.
+
+The next version is **0.7.1+71 (synthetic demonstration candidate)**. New artifacts are generated only by successful exact-source CI; the owner-only release workflow publishes the new tag after verification and merge. Check [Releases](https://github.com/Ir786106/Orient-Plus-Pharmacy/releases) and [native builds](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/application-builds.yml) for actual availability.
+
+## Architecture
+
+![Conceptual role-routing animation; not an application screenshot](docs/assets/architecture-diagram.svg)
+
+One Flutter codebase, common Material 3 design system, Riverpod scoped state and GoRouter routes. Supabase Auth is the sole identity provider; PostgreSQL/RLS remains authoritative. Firebase notifications are planned. A role workspace is not proof of backend privilege.
+
+| Workspace | Current source status |
 |---|---|
-| Current development version | 0.4.0 — partial Phase 4 |
-| Domain smoke checks | 161/161 passed on 2026-12-29 |
-| Core Dart static analysis | Passed |
-| Flutter analysis, widget tests and builds | Blocked by SDK cache permissions |
-| Backend / Firebase / OrientRx-LM | Planned; not connected or trained |
+| Customer | Existing home, search, catalog and cart reused; Rx upload and checkout remain gated |
+| Owner / Super Admin | Existing admin modules reused: inventory, FEFO, POS, procurement, CRM, finance, workforce, transfers, settings |
+| Cashier / Inventory / Accountant | Restricted demonstration POS, inventory and financial pages |
+| Procurement / HR / Auditor | Existing relevant demo pages, permission-scoped |
+| Pharmacist / Rider | Restricted empty workspace; secure prescription review and assigned delivery workflows pending |
+| Other staff | Restricted workspace foundation |
+| Connected mode | Supabase sign-in and RLS-visible scope resolution; customer catalog/orders and scoped inventory reads; no transaction writes |
 
-This repository contains a **synthetic, in-memory development prototype**. It is not ready for real dispensing, online payments, authentication, clinical use or production deployment. All demonstration records reset when the application restarts.
+## Verification
 
-## Features
+[![Verified Phase 7 CI](https://img.shields.io/badge/Phase%207%20CI-7%2F7%20passed-0B8F75)](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52753156829) [![Native and prerelease](https://img.shields.io/badge/native%20%26%20release-4%2F4%20passed-0B8F75)](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52753156873)
 
-| Workspace | Current implementation |
-|---|---|
-| Admin | Dashboard, medicine catalogue, batch inventory, expiry, FEFO, POS and refunds |
-| Procurement | Suppliers, purchase orders, approval, partial goods receiving, purchase returns and supplier balances |
-| CRM and finance | Synthetic customer profiles, POS history, feedback, illustrative loyalty and partial ledger reporting |
-| Workforce | Employees, branch assignments, shifts, attendance and leave |
-| Branch operations | Branch-aware stock, reservations, single-batch transfers, approval, dispatch, partial receipt and discrepancy reporting |
-| Administration | Fixed 13-role demo access policy, notifications, settings and append-only audit records |
-| Customer | Landing page, catalogue, demo cart and account/prescription placeholders |
-| Pharmacist / rider | Planned separate role applications |
-| AI | Planned OCR, evidence-linked drafts and custom OrientRx-LM research |
+Verification refers to release source revision 0aa1369; Flutter informational lint debt remains.
 
-## Technology stack
+- **293/293** Dart standalone checks (241 previous + 52 new workspace checks), core analyzer clean.
+- **5/5** native packaging fixtures passed. Actual unified Flutter widget tests (5/5), web compilation, Android APK, Windows EXE/runtime ZIP and checksum verification passed at release source.
+- Prior Phase 6C [verification run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52750213251) all six jobs successful; [native run](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/52750213213) all five jobs successful. Phase 7 independently passed all seven verification jobs and four native/release jobs.
+- Phase 7 disposable Supabase CI: seven migrations, 84/84 pgTAP assertions, 24 actual Auth/REST checks, concurrent inventory transaction and schema lint passed. No hosted migration performed.
 
-- **Frontend:** Flutter, Dart, Material Design 3, Riverpod and GoRouter.
-- **Backend (planned):** Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions. Supabase Auth is the sole planned identity provider.
-- **Notifications (planned):** Firebase Cloud Messaging, supported Crashlytics and privacy-approved analytics.
-- **AI research (planned):** Python, FastAPI, OpenCV, PyTorch, custom tokenizer, scratch Transformer model and optional PEFT/LoRA comparison.
-- **Development:** Git, Docker and automated domain tests.
+## Develop locally
 
-## Repository structure
-
-```text
-apps/
-  admin_app/           Admin Flutter source and widget test sources
-  customer_app/        Customer Flutter foundation
-packages/
-  core/                Shared domain models and repositories
-  design_system/       Shared Flutter theme and components
-docs/
-  architecture/        Architecture and integration plans
-  requirements/        Requirement traceability
-  testing/             Executed test reports and blockers
-scripts/               Standalone domain smoke checks
-.env.example           Public configuration placeholders only
-PROJECT_STATUS.md      Current milestone and limitations
-DEVELOPMENT_ROADMAP.md  Phased development plan
-CHANGELOG.md           Development history
-```
-
-Planned pharmacist/rider, Supabase and AI directories are not yet populated with executable implementations; Git does not track empty directories.
-
-## Local development
-
-Prerequisites: a working Flutter SDK with compatible Dart (project requires Dart >= 3.7 and < 4.0), Git, and a supported browser or target platform. Docker and the Supabase/Firebase tooling are needed only when backend integration is implemented.
-
-From the repository root:
-
-```powershell
-flutter doctor
-cd apps/admin_app
+```sh
+cd apps/orient_plus_app
 flutter pub get
 flutter analyze
 flutter test
 flutter run -d chrome
 ```
 
-For the customer application, run the same Flutter commands from `apps/customer_app`. Native platform scaffolding and service configuration remain pending.
+Default is a clearly labeled demo. Configure explicit ORIENT_BACKEND_MODE, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY only for authorized local development. Do not put service-role secrets in Flutter or source control. See [local setup](docs/setup/local-supabase.md), [authentication](docs/architecture/authentication.md), [authorization](docs/architecture/role-routing.md), [Android](docs/build/android-build-guide.md), [Windows](docs/build/windows-build-guide.md), [web](docs/build/web.md), and [release process](docs/deployment/github-release.md).
 
-**Known environment blocker:** The current development environment denies write access to `C:\flutter\sdk\flutter\bin\cache\lockfile`. Flutter doctor, pub get, analyze, test and web build were attempted and failed at lock acquisition. Use an authorized writable Flutter SDK/cache and package-access environment; do not disable security safeguards or delete an active lockfile.
-
-## Run domain validation
-
-The standalone Dart checks do not require Flutter dependency resolution. From the repository root:
-
-```powershell
-dart run scripts/smoke_core.dart
-dart run scripts/smoke_operations.dart
-dart run scripts/smoke_procurement.dart
-dart run scripts/smoke_business.dart
-dart run scripts/smoke_phase4.dart
-dart analyze packages/core/lib
+```text
+apps/orient_plus_app/    Official unified application
+apps/admin_app/          Reused legacy admin feature source
+apps/customer_app/       Reused legacy customer source
+packages/core/           Domain rules and workspace resolution
+packages/design_system/  Material 3 UI and responsive shell
+packages/data_access/    Supabase adapter
+supabase/                Versioned local migrations and security tests
+scripts/                 Regression and native package verification
+docs/                    Architecture, setup, testing and roadmap
 ```
 
-| Suite | Last executed result |
-|---|---:|
-| Core | 7/7 |
-| Inventory and POS | 28/28 |
-| Procurement | 34/34 |
-| CRM and financial calculations | 25/25 |
-| Workforce and administration | 67/67 |
-| **Total** | **161/161** |
+## OrientRx-LM
 
-These are domain checks, not Flutter UI tests or production integration tests. See the [Phase 4 verification report](docs/testing/phase4-milestone.md).
+Planned original scratch-trained 45–50M parameter research Transformer and custom tokenizer, OCR evidence extraction, strict structured drafts, and human pharmacist verification. No external API wrapper, fabricated extraction or autonomous prescriptions. Model training/evaluation is not yet complete. Real patient documents must never enter the default training pipeline.
 
-## Demonstration workflow
+## Security and roadmap
 
-The main branch retains existing medicine, inventory, POS and purchasing records. A second synthetic branch starts empty. In the Roles screen, the separate fictional owner/approver personas support transfer approval demonstrations. This role switch is not authentication.
+Deny-by-default scope, private prescription storage, transactional inventory and explicit clinical authorization. No production release, signing keys, patient data or hosted migrations committed. See [status](PROJECT_STATUS.md), [roadmap](DEVELOPMENT_ROADMAP.md), [changelog](CHANGELOG.md) and [contributor instructions](AGENTS.md). License status not established; do not assume an open-source license. Actual app screenshots and recordings pending runtime capture.
 
-## Security and pharmacy safety
 
-- Never commit credentials, service-account files, private keys, real customer records or patient data.
-- Use environment variables and `.env.example` placeholders; do not put the Supabase service-role key in Flutter.
-- PostgreSQL transactions and server-enforced branch/role authorization are mandatory before live operations.
-- AI output must remain an evidence-linked, unverified draft; only a qualified, authorized pharmacist may verify prescriptions.
-- No automatic prescribing, dosage inference, substitutions, dispensing or prescription approval.
-- Production release requires security, privacy and applicable Pakistan pharmacy compliance review by qualified personnel.
+### Phase 8 development (unreleased)
+The provider identity transport contract is implemented and locally tested (20/20 mock checks); actual Firebase email/password, Supabase Google, canonical mapping and linking remain pending. Planned verified payment methods: COD, approved merchant Raast QR/bank transfer, then Safepay sandbox; cards, JazzCash and Easypaisa depend on merchant support. Live payment collection is not enabled. The latest downloadable build remains the v0.7.0-demo synthetic release above.
 
-## Documentation
 
-- [Project status](PROJECT_STATUS.md)
-- [Development roadmap](DEVELOPMENT_ROADMAP.md)
-- [Changelog](CHANGELOG.md)
-- [Requirement traceability](docs/requirements/traceability.md)
-- [Architecture decisions](docs/architecture/decisions.md)
-- [Workforce and multi-branch architecture](docs/architecture/phase4-administration.md)
-- [Procurement and CRM architecture](docs/architecture/procurement.md)
+### Development artifacts and intentional releases
+Ordinary pushes on the development branch run verification and native demo builds; find Android APK, Windows portable ZIP, manifests and checksums in the [Actions artifacts](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/workflows/application-builds.yml). Names include application version, exact commit and run attempt. They are temporary CI artifacts, not published releases. Only a deliberately created owner demo/beta version tag can initiate the independent release workflow, after exact-source successful verification/builds, matching manifests and approved release gates. See [release guide and checklist](docs/deployment/github-release.md). The existing v0.7.0-demo download links remain valid; no new release is implied by a successful CI build.
 
-## Next milestone
+### Phase 8A identity checkpoint
+The private provider identity registry is source-implemented, with 16 additional database assertions prepared. Existing authentication remains unchanged pending isolated runtime verification and migration of all authorization paths. See [identity architecture](docs/architecture/provider-identity-registry.md). No beta release or hosted provider activation is claimed.
 
-Resolve Flutter environment blockers, complete UI verification and remaining Phase 4 workflows, then implement local Supabase migrations, authentication, RLS and transactional inventory. Continue customer, pharmacist, rider, Firebase and isolated OrientRx-LM development incrementally.
+## Phase 8QA early review
+- [Functional audit](docs/testing/application-functional-audit.md)
+- [Screen inventory](docs/testing/screen-inventory.md) and [feature matrix](docs/testing/feature-completion-matrix.md)
+- [Personal testing guide](docs/testing/user-acceptance-report.md) and [known limitations](docs/testing/known-issues.md)
+- [Manual test cases](docs/testing/manual-test-cases.md)
+
+Demo checkout, prescription upload and clinical approval are intentionally disabled. No connected beta, live payments, or personal acceptance claimed. The previous exact-source 340/100 checks are historical; updated CI results are tracked in PR #1.
+
+## Phase 8B.1 verified baseline and 0.7.1 release preparation
+
+- [Exact-source Phase 8B.1 verification](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53126891887): 7/7 jobs, 343 Dart checks, 122/122 pgTAP, 24 Flutter widget tests, five web builds, 19 packaging fixtures and actual transaction concurrency/Auth/REST tests. Nine database migrations. This is prior baseline evidence, not a claim that the new version has finished CI.
+- [Previous review binaries](https://github.com/Ir786106/Orient-Plus-Pharmacy/actions/runs/53124764205) (0.7.0+70): Android and Windows verified and delivered locally. Device installation and visible Windows UI remain unverified.
+- 0.7.1+71 adds publication readiness, main-history verification and a release installation guide. The release must be a demo prerelease; no connected beta, real payments, external identity activation, hosted migration or clinical readiness.
+- Canonical native lineage and private lookup are implemented in SQL; full authorization migration, trusted JWT verification, Firebase email/password and Supabase Google still gated. OrientRx-LM/OCR training and merchant integrations are pending. See [local Docker and WSL setup](docs/setup/local-supabase.md), [Windows setup](docs/setup/windows-development.md), [development roadmap](DEVELOPMENT_ROADMAP.md), and [release instructions](docs/deployment/github-release.md). Real UI screenshots will be added only after actual capture.
+

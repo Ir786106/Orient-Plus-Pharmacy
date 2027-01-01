@@ -1,0 +1,30 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select plan(15);
+insert into auth.users(id,email) values ('52000000-0000-4000-8000-000000000001','po-creator@example.invalid'),('52000000-0000-4000-8000-000000000002','po-approver@example.invalid');
+insert into public.memberships(organization_id,user_id) values ('10000000-0000-4000-8000-000000000001','52000000-0000-4000-8000-000000000001'),('10000000-0000-4000-8000-000000000001','52000000-0000-4000-8000-000000000002');
+insert into public.user_role_assignments(organization_id,user_id,role_code,branch_id) values
+ ('10000000-0000-4000-8000-000000000001','52000000-0000-4000-8000-000000000001','procurement_officer','20000000-0000-4000-8000-000000000001'),
+ ('10000000-0000-4000-8000-000000000001','52000000-0000-4000-8000-000000000002','owner',null);
+insert into public.suppliers(id,organization_id,code,name) values('91000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','PHASE5B-PO','Synthetic supplier');
+set local role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub','52000000-0000-4000-8000-000000000001',true);end $$;
+select lives_ok($q$select public.create_purchase_order('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','[{"medicine_id":"30000000-0000-4000-8000-000000000001","quantity":4,"unit_cost_minor":12345}]','72000000-0000-4000-8000-000000000001')$q$,'procurement creates purchase');
+select is((select status from public.purchase_orders),'pending','purchase requires approval');
+select throws_ok($q$select public.approve_purchase_order('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),'72000000-0000-4000-8000-000000000002')$q$,'42501',null,'no self approval for procurement officer');
+select throws_ok($q$select public.receive_purchase_item('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),(select id from public.purchase_order_items),'SYNTH-PO',current_date+60,2,'72000000-0000-4000-8000-000000000003')$q$,'P0001',null,'receipt before approval rejected');
+do $$ begin perform set_config('request.jwt.claim.sub','52000000-0000-4000-8000-000000000002',true);end $$;
+select lives_ok($q$select public.approve_purchase_order('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),'72000000-0000-4000-8000-000000000004')$q$,'separate owner approval');
+select throws_ok($q$select public.receive_purchase_item('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),(select id from public.purchase_order_items),'SYNTH-PO',current_date-1,1,'72000000-0000-4000-8000-000000000005')$q$,'P0001',null,'expired lot blocked');
+select lives_ok($q$select public.receive_purchase_item('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),(select id from public.purchase_order_items),'SYNTH-PO',current_date+60,2,'72000000-0000-4000-8000-000000000006')$q$,'partial receipt');
+select is((select quantity from public.inventory_batches where lot='SYNTH-PO'),2::bigint,'partial receipt adds only two');
+select is((select unit_cost_minor from public.inventory_batches where lot='SYNTH-PO'),12345::bigint,'purchase batch cost preserved');
+select lives_ok($q$select public.receive_purchase_item('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),(select id from public.purchase_order_items),'SYNTH-PO',current_date+60,2,'72000000-0000-4000-8000-000000000006')$q$,'identical receipt retry');
+select is((select count(*) from public.goods_receipts),1::bigint,'retry does not duplicate receipt');
+select throws_ok($q$select public.receive_purchase_item('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),(select id from public.purchase_order_items),'SYNTH-PO',current_date+60,3,'72000000-0000-4000-8000-000000000007')$q$,'P0001',null,'over receipt rejected');
+select lives_ok($q$select public.receive_purchase_item('10000000-0000-4000-8000-000000000001',(select id from public.purchase_orders),(select id from public.purchase_order_items),'SYNTH-PO',current_date+60,2,'72000000-0000-4000-8000-000000000008')$q$,'remaining units received');
+select is((select status from public.purchase_orders),'received','purchase complete');
+select is((select quantity from public.inventory_batches where lot='SYNTH-PO'),4::bigint,'receipt ledger reconciles to four units');
+select * from finish();
+rollback;

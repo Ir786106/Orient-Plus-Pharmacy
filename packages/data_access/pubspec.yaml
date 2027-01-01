@@ -1,0 +1,12 @@
+name: orient_data_access
+description: Opt-in Supabase gateway for Orient Plus Pharmacy.
+version: 0.5.0
+publish_to: none
+environment:
+  sdk: '>=3.7.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  orient_core:
+    path: ../core
+  supabase_flutter: ^2.18.6

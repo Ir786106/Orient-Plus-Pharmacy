@@ -25,3 +25,62 @@ Supplier/PO, inventory-linked receiving/returns, CRM and ledger reporting implem
 
 ## Workforce / multi-branch / administration (0.4.0)
 Domain and frontend source delivered in partial milestone. Existing regression 94/94 and 67 new checks passed. Complete rich workflow gaps and authenticated server enforcement; compile and visual tests remain required before Phase 4 acceptance.
+
+## Phase 5 backend foundation (0.5.0 partial)
+SQL sources and opt-in connected UI/repository contracts prepared; 181 domain checks pass. Acceptance requires local migration execution, negative RLS/concurrency/API tests, actual authentication and Flutter verification before further connected operations. Production remains gated.
+
+## Phase 5B activation (0.5.1 partial)
+Regression and source hardening completed, 84 DB assertions and actual-connection test prepared. Environment blocks local startup and Flutter execution. Exit gate remains all local migrations, pgTAP and distinct-identity API/RLS, Auth, concurrency and Flutter tests/builds. Phase 6: only after those gates, verified transactional business integration (order quotes, returns, invoice/COD, selected admin and customer workflows). No production deployment.
+
+## Phase 6 (0.6.0 partial)
+Development branch checkpoint 0.5.1 published; CI and typed read integration source prepared, 212 domain checks passed. Exit requires actual CI, SQL/RLS/auth/concurrency, Flutter builds and tested connected transactions/customer checkout. Then licensed pharmacist review and rider integration, Firebase notification lifecycle and OrientRx-LM OCR/draft development. No production deployment.
+
+## Phase 6B (0.6.1 partial)
+Exact event revision guard and nested DB tests prepared. 236/236 Dart local checks; checkout draft contract only. Git transport and Flutter/Docker runtime remain blocked. Next restore retrievable Git checkout and disposable backend, execute 84 assertions and real Auth/concurrency, then activate only verified order workflows. No production work.
+
+## Phase 6C — 0.6.2 (partial)
+Prepare Android/Windows native demo build pipelines and validate real packages only when Flutter can execute. Five fixture checks plus 236 domain checks pass. Next verify retrievable exact Git revision, Flutter/Android/Windows builds and artifacts; then local Supabase migrations, pgTAP, Auth/RLS/concurrency before enabling real checkout.
+
+## Phase 7 - unified application
+- [x] One distribution bootstrap and reusable demo role workspaces.
+- [x] Typed server-visible role resolver; 293 local domain checks.
+- [ ] Exact-revision Flutter/widget/native/web CI, device install and desktop launch.
+- [ ] Real role-session integration, onboarding, scoped staff workflows and secure clinical/rider workflows.
+- [ ] Verified synthetic development prerelease with actual binaries; production compliance/signing remain separate gates.
+
+Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds and synthetic prerelease completed. Device launch, connected full role authorization and business operations, pharmacist/rider workflows remain pending.
+
+
+## Phase 8 recovery and payment milestone (0.8.0 target)
+- [x] Provider namespace and canonical account transport contract, local mock regression.
+- [ ] Additive identity migration, provider token verification, consent-based linking, negative RLS/RPC/storage tests and real dual-provider login.
+- [ ] Connected ordering and business operations, server-calculated totals, transactional reservation and pharmacist review before payment.
+- [ ] COD, approved Raast/bank manual verification, Safepay sandbox with signed webhooks, idempotency and reconciliation; wallet/card availability depends on confirmed merchant configuration. No production payments or fees without authorization.
+- [ ] Pharmacist/rider, FCM, OrientRx-LM scratch training and evidence-linked OCR; then UX, exact-build verification and prerelease.
+
+
+### Phase 8A.3 CI recovery
+- [x] Diagnose protected existing-release collision and historical checkout/compile failures; separate artifact build and intentional tagged release; local fixture tests.
+- [ ] Confirm all seven development checks and three native jobs at corrected exact revision; intentional release remains untriggered until explicitly authorized.
+- [ ] Canonical identity migration and verified dual authentication, then connected operations and digital payment gates as previously specified.
+
+### Phase 8A registry checkpoint (2027-01-01)
+- [x] Add private provider registry source and 16 pgTAP assertions; preserve all existing profile identifiers and previous migrations.
+- [x] Execute eight migrations and 100 pgTAP assertions in isolated CI (53122540157; all seven jobs successful); existing native authorization regression checks passed.
+- [ ] Decouple canonical profile creation, implement trusted token verification and consent-based linking, migrate every authorization path, and test revocation and linking races before external JWT activation.
+
+### Phase 8QA early review (Master V4)
+- [x] Initial screen/feature audit, defect triage, owner guide, duplicate PR cleanup.
+- [ ] Verify new all-role, validation and mobile cart widget tests and new review native artifacts.
+- [ ] Actual installed app startup, every screen/manual UAT, connected beta security and business acceptance.
+
+## Phase 8B.1 - canonical native lineage checkpoint (2027-01-01)
+- Ninth additive migration preserves existing profile UUIDs and native deletion protection by backfilling restricted native bindings before dropping the direct profile FK to auth users. Native signup atomically creates the profile and lineage; a collision rejects rather than links. Independent canonical profiles no longer require fabricated auth users.
+- Added owner-only private post-verification lookup: exact provider/issuer/subject comparison, native lineage and ban check, mapping revocation and deployment-issuer match. This is not a JWT verifier or a connected session resolver; no external provisioning/linking, account-wide disable or policy/RPC/storage migration is enabled. Existing 48 direct native authorization references remain a hard gate.
+- Added 22 rollback-scoped pgTAP assertions (122 total planned), explicit CI and local test manifests, and updated immutable migration inventory (343 domain checks including 30 lexical checks). Local 343/343 Dart checks, core analyzer clean, 19/19 Node fixtures, static SQL structure passed (9 migrations, 42 public tables, 37 controlled definer declarations). Runtime SQL acceptance pending isolated CI.
+- Latest review build at 45a35a73dbc2a5c0cd8126e79794e633ead5cdc3bbf10688b269a7b742ec5d63 remains verified: native and verification CI passed; no new app source binary, version or release. Windows Git transport still fails Schannel SEC_E_NO_CREDENTIALS; GitHub CLI reports invalid token. Connector retrieved CI archive references but local transfer failed; no verified local package installed. No hosted database/provider changes.
+
+## Phase 8V6 — 0.7.1+71 demonstration release candidate (2027-01-01)
+- Owner requested reviewed development checkpoint merge into main (default branch retained), version-matched demo publication via existing owner-only tag workflow, verified application delivery and portable installation where available. Existing v0.7.0-demo remains immutable. No hosted configuration or clinical/payment activation.
+- Prior verified development source 66334e66c5e538a87337eda0d6fb6551f93ce3a6b9eeefbb53a45ea0596e5a2e (53126891887, seven jobs): 343 Dart checks, 122 pgTAP, 24 widgets, five web builds and 19 Node fixtures. Native review revision 45a35a73 (53124764205, 3/3) had both packages delivered and checksum verified locally; process start without visible window, manual acceptance pending.
+- Bump unified version to 0.7.1+71; add exact main-history gate to release policy and release installation guide asset. Require new exact-source verification/native builds and PR merge, not reuse old binaries. Owner creates new unused tag v0.7.1-demo only after source is included in main. No tag or new release claimed at preparation.
