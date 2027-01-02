@@ -56,7 +56,7 @@ jobs:
           dart --suppress-analytics analyze packages/core/lib
           dart format --output=none --set-exit-if-changed packages apps scripts
           dart scripts/check_backend_sql.dart
-          node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs scripts/firebase_registration.test.mjs scripts/public_site.test.mjs
+          node --test scripts/native_build.test.mjs scripts/release_policy.test.mjs scripts/firebase_registration.test.mjs scripts/public_site.test.mjs scripts/environment_audit.test.mjs
   flutter-matrix:
     name: flutter (${{ matrix.app }})
     runs-on: ubuntu-latest
