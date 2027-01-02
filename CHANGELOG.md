@@ -120,3 +120,6 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 
 ## V9.4 - 2027-01-02 (environment preflight)
 - Added bounded diagnostic/setup scripts and six fixtures; 42 Node and 343 Dart checks pass, core/static SQL clean. Local environment audit actually returned blocked readiness. V9.3 native passed, database startup port conflict, exact-source failed-job rerun requested. No environment installation, hosted or release changes.
+
+### V9.5 environment recovery checkpoint (partial)
+- Added actual supported repair/install routes with bounded execution, redacted checkpoint/health, owner launcher, guarded disposable local services and demo emulator smoke. Repair mode and corrected Resume attempted; managed permissions/network prevent local runtime acceptance. No new production release.

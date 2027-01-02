@@ -130,3 +130,7 @@ A lightweight, framework-free public website provides 15 English/Urdu routes (30
 
 ### Windows environment preflight (V9.4)
 Run `./scripts/setup_environment.ps1` from the existing Windows workspace to obtain bounded, redacted readiness diagnostics; add `-RunRegression` for independent source tests. Local stack starts only with explicit disposable confirmation and verified prerequisites. See [environment recovery](docs/setup/environment-v9.4.md). No system permission bypass or hosted deployment.
+
+### V9.5 Windows one-click recovery
+
+Run `scripts/Repair-Orient-Plus.cmd` in the normal owner session, or use `scripts/repair_and_setup_all.ps1` with Audit, RepairAndSetup, Verify or Resume. See [V9.5 environment recovery](docs/setup/environment-v9.5.md). Actual managed run is partially accepted; no live connected features or release.

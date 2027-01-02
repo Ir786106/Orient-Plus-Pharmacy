@@ -113,3 +113,6 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 ### V9.4 reproducible Windows setup
 - [x] Read-only actual environment audit, redacted bounded probes and independent regression automation; unify local Flutter test runner.
 - [ ] Owner-context WSL/Docker/Firebase/Flutter permission recovery and supported tool installation, real Linux/container/CLI/Studio checks. Run disposable local full runtime suites before connected workflows. Verify exact CI rerun and native artifact acceptance; no new release until gates pass.
+
+### V9.5 - one-click environment recovery
+- Implemented bounded master, repair paths and local service gates; validated syntax/automation and executed actual repair attempts. Pending: owner session WSL/Docker, supported SDK/CLI access, verified new disposable database and Auth integration, full native builds and exact-source checks. Keep connected business, production and release gated.

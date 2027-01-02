@@ -23,7 +23,7 @@ function Get-Dart {
     Require-Executable 'dart.exe' @($(if ($env:FLUTTER_ROOT) { Join-Path $env:FLUTTER_ROOT 'bin/cache/dart-sdk/bin/dart.exe' }), 'C:\flutter\sdk\flutter\bin\cache\dart-sdk\bin\dart.exe')
 }
 function Get-Supabase {
-    Require-Executable 'supabase.exe' @((Join-Path $ProjectRoot 'node_modules/.bin/supabase.cmd'))
+    Require-Executable 'supabase.exe' @((Join-Path $ProjectRoot '.local/node-tools/node_modules/.bin/supabase.cmd'),(Join-Path $ProjectRoot 'node_modules/.bin/supabase.cmd'))
 }
 function Assert-LocalConfig {
     $config = Get-Content -Raw (Join-Path $ProjectRoot 'supabase/config.toml')
