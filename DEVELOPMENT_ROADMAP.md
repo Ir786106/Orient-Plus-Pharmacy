@@ -109,3 +109,7 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - [x] Build 15 direct routes in English + Urdu, isolated static preview, policy drafts and seven static checks.
 - [ ] Owner/legal/translation review, real browser accessibility/visual and HTTPS preview verification; inspect existing Hosting target, then authorized publication.
 - [ ] Confirm Google test user/scopes/client/branding/domain ownership, secure provider secret entry only after canonical auth and authorization acceptance. No hosted Supabase changes or release without separate gates.
+
+### V9.4 reproducible Windows setup
+- [x] Read-only actual environment audit, redacted bounded probes and independent regression automation; unify local Flutter test runner.
+- [ ] Owner-context WSL/Docker/Firebase/Flutter permission recovery and supported tool installation, real Linux/container/CLI/Studio checks. Run disposable local full runtime suites before connected workflows. Verify exact CI rerun and native artifact acceptance; no new release until gates pass.
