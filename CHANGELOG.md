@@ -117,3 +117,6 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 
 ## V9.3 - 2027-01-02 (public information preflight)
 - Added bilingual public static site, 30 direct HTML pages, legal drafts, no live account forms, original logo, isolated Firebase Hosting configuration and seven static tests. Prior V9.2 8/8 push and PR, 3/3 native CI passed. Local HTTP blocked by managed socket permission. No new deployment or release.
+
+## V9.4 - 2027-01-02 (environment preflight)
+- Added bounded diagnostic/setup scripts and six fixtures; 42 Node and 343 Dart checks pass, core/static SQL clean. Local environment audit actually returned blocked readiness. V9.3 native passed, database startup port conflict, exact-source failed-job rerun requested. No environment installation, hosted or release changes.
