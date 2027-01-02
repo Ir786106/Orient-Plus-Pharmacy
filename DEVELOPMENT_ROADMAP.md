@@ -116,3 +116,6 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 
 ### V9.5 - one-click environment recovery
 - Implemented bounded master, repair paths and local service gates; validated syntax/automation and executed actual repair attempts. Pending: owner session WSL/Docker, supported SDK/CLI access, verified new disposable database and Auth integration, full native builds and exact-source checks. Keep connected business, production and release gated.
+
+### V9.6 owner prerequisite recovery
+- Two-stage launcher and tested exit decisions implemented; current managed audit/Resume remains permission-blocked. Pending genuine owner UAC, policy/feature and runtime verification, isolated local DB/emulator tests, canonical identity/provider acceptance and exact-source native builds. No release before completion.

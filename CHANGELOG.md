@@ -123,3 +123,6 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 
 ### V9.5 environment recovery checkpoint (partial)
 - Added actual supported repair/install routes with bounded execution, redacted checkpoint/health, owner launcher, guarded disposable local services and demo emulator smoke. Repair mode and corrected Resume attempted; managed permissions/network prevent local runtime acceptance. No new production release.
+
+### V9.6 permission-aware owner recovery (partial)
+- Added isolated administrator feature/kernel phase and normal-user bootstrap, PowerShell discovery/fallback, UAC decline/restart handling and distinct environment/service/acceptance exit codes. Actual managed recovery remains blocked; confirmed prior CI and new local automation tests. No production release.

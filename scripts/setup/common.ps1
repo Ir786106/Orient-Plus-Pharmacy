@@ -45,10 +45,10 @@ function Local-Docker{
 }
 function Save-Checkpoint($phase){
   if($script:Dry -or $script:Mode -eq 'Audit'){return}
-  $data=[ordered]@{schema=1;mode=$script:Mode;timestamp=(Get-Date).ToUniversalTime().ToString('o');lastPhase=$phase;health=$script:Health;actions=@($script:Actions.ToArray())}
+  $data=[ordered]@{schema=2;mode=$script:Mode;timestamp=(Get-Date).ToUniversalTime().ToString('o');lastPhase=$phase;adminPrerequisiteStatus=$script:AdminPrerequisiteStatus;nextPhase=if($script:AdminPrerequisiteStatus -eq 'RestartRequired'){'RebootThenRevalidate'}else{'RevalidateOnResume'};health=$script:Health;actions=@($script:Actions.ToArray());acceptance=$script:Acceptance}
   $json=$data|ConvertTo-Json -Depth 8
   foreach($f in 'environment-state.json','environment-health.json'){$tmp=Join-Path $script:Local ($f+'.tmp');[IO.File]::WriteAllText($tmp,$json);[IO.File]::Move($tmp,(Join-Path $script:Local $f),$true)}
-  [IO.File]::WriteAllText((Join-Path $script:Local 'environment-logs/latest.json'),$json)
+  $log=Join-Path $script:Local 'environment-logs/latest.json';[IO.File]::WriteAllText($log+'.tmp',$json);[IO.File]::Move($log+'.tmp',$log,$true)
 }
 function Install-Winget($id){
   if(!(Can-Repair)){return}
@@ -70,4 +70,5 @@ function Npm-Install($package,$range){
   $r=Invoke-Bounded $script:Npm (@('install','--prefix',$prefix,'--save-dev','--save-exact','--no-audit','--no-fund',"$package@$v")+$common) 240
   Action "$package pinned project-local install $v" $r
 }
+
 

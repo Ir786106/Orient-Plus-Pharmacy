@@ -41,9 +41,9 @@ function Phase-Python {
     $p=Find-Tool 'python.exe' @((Join-Path $env:LOCALAPPDATA 'Programs/Python/Python312/python.exe'));$r=Invoke-Bounded $p @('--version')
   }
   Report Python $r
-  if($r.ok -and (Can-Repair)){
+  if($r.ok -and !$script:Dry -and $script:Mode -ne 'Audit'){
     $venv=Join-Path $script:Local 'ai-venv';$vpy=Join-Path $venv 'Scripts/python.exe'
-    if(!(Test-Path $venv)){Action 'Create isolated Python venv' (Invoke-Bounded $p @('-m','venv',$venv) 120)}
+    if(!(Test-Path $venv) -and (Can-Repair)){Action 'Create isolated Python venv' (Invoke-Bounded $p @('-m','venv',$venv) 120)}
     $vv=Invoke-Bounded (Find-Tool 'no-such-orient-python.exe' @($vpy)) @('--version');Action 'Python venv runtime' $vv
     $script:Health.Python.configured=if($vv.ok){'Yes'}else{'Unknown'}
     # No reviewed AI dependency lock or runnable service entry in this checkpoint.
@@ -53,13 +53,15 @@ function Phase-Python {
 function Phase-Project {
   try{Assert-Target;$script:TargetSafe=$true}catch{$script:TargetSafe=$false}
   Report LocalTarget @{ok=$script:TargetSafe;error=if($script:TargetSafe){''}else{'unsafe-local-target'};code=$null;output=''} '' 'Not applicable' $(if($script:TargetSafe){'Yes'}else{'No'})
-  if($script:Node -and (Can-Repair)){
-    $r=Invoke-Bounded $script:Node @('scripts/firebase_registration.mjs') 20;Action 'Offline Firebase client config reconciliation' $r
+  if($script:Node -and !$script:Dry -and $script:Mode -ne 'Audit'){
+    $argsList=@('scripts/firebase_registration.mjs');if($script:Mode -eq 'Verify'){$argsList+='--check'}
+    $r=Invoke-Bounded $script:Node $argsList 20;Action 'Offline Firebase client config reconciliation' $r
     Report FirebaseClientConfig $r '' 'Not applicable' $(if($r.ok){'Yes'}else{'Unknown'})
   }else{Block FirebaseClientConfig 'offline-config-write-not-run-in-read-only-mode'}
-  if($script:Health.Flutter.runtimeVerified -and (Can-Repair)){
+  if($script:Health.Flutter.runtimeVerified -and !$script:Dry -and $script:Mode -ne 'Audit'){
     $app=Join-Path $script:Root 'apps/orient_plus_app'
-    $r=Invoke-Bounded $script:Flutter @('pub','get') 180 $app;Action 'Unified Flutter dependency resolution' $r
+    $pubArgs=@('pub','get');if($script:Mode -eq 'Verify'){$pubArgs+='--offline'}
+    $r=Invoke-Bounded $script:Flutter $pubArgs 180 $app;Action 'Unified Flutter dependency resolution' $r
     Report FlutterDependencies $r '' 'Not applicable' $(if($r.ok){'Yes'}else{'Unknown'})
   }else{Block FlutterDependencies 'Flutter-runtime-or-repair-mode-unavailable'}
 }
@@ -161,4 +163,5 @@ function Phase-Verify {
   }
   if(!$script:Health.Contains('Application')){Block Application 'Flutter-dependencies-or-build-unverified'}
 }
+
 

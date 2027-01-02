@@ -68,10 +68,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const options = validateConfig(JSON.parse(read('google-services.json')),read('GoogleService-Info.plist'),JSON.parse(read('firebase-web.json')));
     const output=path.join(dir,'firebase_options.dart'), draft=dartOptions(options);
     if (fs.existsSync(output)) expect(fs.readFileSync(output,'utf8')===draft,'existing options differ');
-    else fs.writeFileSync(output,draft,{flag:'wx'});
+    else { expect(!process.argv.includes('--check'),'existing offline options required for verification'); fs.writeFileSync(output,draft,{flag:'wx'}); }
     console.log('Android/iOS/Web client registration preflight passed; offline Dart options prepared. No services initialized.');
   } catch {
     console.error('Firebase preflight failed; check local client files and expected registrations. No credential values printed.');
     process.exitCode=1;
   }
 }
+

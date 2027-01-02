@@ -9,18 +9,14 @@ function Phase-System {
 function Phase-Wsl {
   $w=Find-Tool 'wsl.exe';$s=Invoke-Bounded $w @('--status');$v=Invoke-Bounded $w @('--version');$l=Invoke-Bounded $w @('--list','--verbose')
   Action 'WSL status' $s;Action 'WSL version' $v;Action 'WSL distribution list' $l
-  if((Can-Repair) -and $script:IsAdmin -and $s.error -ne 'permission-blocked' -and $l.error -ne 'permission-blocked'){
-    # Install only when the Windows feature is actually disabled; do not add or replace a distribution.
-    try{$features=@('Microsoft-Windows-Subsystem-Linux','VirtualMachinePlatform'|ForEach-Object{Get-WindowsOptionalFeature -Online -FeatureName $_ -ErrorAction Stop});if(@($features|Where-Object State -eq 'Disabled').Count){
-      $r=Invoke-Bounded $w @('--install','--no-distribution') 240;Action 'WSL missing-feature installation (no distribution)' $r
-      $script:Health.Windows.restartMayBeRequired=$true
-    }elseif(!$s.ok -and $s.output -match '(?i)kernel.*update|update.*kernel'){
-      Action 'WSL kernel update' (Invoke-Bounded $w @('--update') 240)
-    }}catch{Action 'WSL feature inspection' @{ok=$false;error='feature-query-blocked';code=$null}}
-  }
-  $runtime=if($l.ok){Invoke-Bounded $w @('--exec','true') 25}else{@{ok=$false;error=$l.error;code=$l.code;output=''}}
-  Report WSL $s; if($v.ok -and $v.output -match '\d+\.\d+\.\d+'){ $script:Health.WSL.version=$Matches[0] }
-  Report Linux $runtime '\d+\.\d+\.\d+' $(if($runtime.ok){'Yes'}else{'Unknown'});if($runtime.ok){$script:Health.WSL.runtimeVerified=$true;$script:Health.WSL.configured='Yes'}
+  # Windows feature/kernel servicing belongs exclusively to windows_admin_setup.ps1.
+  $is2=$l.ok -and $l.output -match '(?m)^\s*\*\s+.*\s+2\s*$'
+  $runtime=if($l.ok -and $script:AdminPrerequisiteStatus -ne 'RestartRequired'){Invoke-Bounded $w @('--exec','uname','-s') 25}else{@{ok=$false;error=if($script:AdminPrerequisiteStatus -eq 'RestartRequired'){'owner-restart-required'}else{$l.error};code=$l.code;output=''}}
+  if($runtime.ok -and $runtime.output.Trim() -ne 'Linux'){$runtime.ok=$false;$runtime.error='unexpected-linux-runtime-output'}
+  Report WSL $s;if($v.ok -and $v.output -match '\d+\.\d+\.\d+'){$script:Health.WSL.version=$Matches[0]}
+  Report Linux $runtime '' $(if($runtime.ok){'Yes'}else{'Unknown'})
+  Report WSL2 @{ok=($is2 -and $runtime.ok);code=$null;error=if($is2 -and $runtime.ok){''}else{'default-wsl2-runtime-unverified'};output=''}
+  if($runtime.ok){$script:Health.WSL.runtimeVerified=$true;$script:Health.WSL.configured='Yes'}
 }
 function Phase-Docker {
   $script:Docker=Find-Tool 'docker.exe'
@@ -29,6 +25,10 @@ function Phase-Docker {
   Report DockerCLI $cli;Report DockerDesktop $cli
   $script:Health.DockerDesktop.runtimeVerified=$false;$script:Health.DockerDesktop.error='desktop-engine-not-runtime-verified';$script:Health.DockerDesktop.running='Unknown'
   Report DockerCompose (Invoke-Bounded $script:Docker @('compose','version'))
+  Action 'Docker context list' (Invoke-Bounded $script:Docker @('context','ls'))
+  Action 'Docker current context' (Invoke-Bounded $script:Docker @('context','show'))
+  if($script:AdminPrerequisiteStatus -eq 'RestartRequired'){Block DockerEngine 'owner-restart-required';return}
+  if(Local-Docker){Action 'Docker client/server version' (Invoke-Bounded $script:Docker @('version'))}
   $info=if(Local-Docker){Invoke-Bounded $script:Docker @('info','--format','{{.ServerVersion}}')}else{@{ok=$false;code=$null;error='local-context-not-verified';output=''}}
   if(!$info.ok -and (Can-Repair) -and $cli.ok -and !$env:DOCKER_HOST -and !$env:DOCKER_CONTEXT){
     # The supported Docker Desktop command, not an elevated process or settings rewrite.
@@ -38,7 +38,7 @@ function Phase-Docker {
   $script:LocalEngine=$info.ok -and (Local-Docker)
   if($script:LocalEngine){
     $script:Health.DockerDesktop.running='Yes'
-    $test=if(Can-Repair){Invoke-Bounded $script:Docker @('run','--rm','hello-world') 90}else{@{ok=$false;error='test-container-not-run-in-read-only-mode';code=$null;output=''}}
+    $test=if(Can-Repair){Invoke-Bounded $script:Docker @('run','--rm','hello-world') 90}elseif(!$script:Dry -and $script:Mode -eq 'Verify'){Invoke-Bounded $script:Docker @('run','--rm','--pull=never','hello-world') 90}else{@{ok=$false;error='test-container-not-run-in-read-only-mode';code=$null;output=''}}
     Action 'Docker test container' $test; if($test.ok -and $test.output -notmatch 'Hello from Docker'){ $test.ok=$false;$test.error='unexpected-test-output' }
     Report DockerEngine $test '\d+\.\d+\.\d+' 'Yes' 'Yes';if($info.output -match '\d+\.\d+\.\d+'){$script:Health.DockerEngine.version=$Matches[0]}
     $script:ContainerVerified=$test.ok
@@ -70,7 +70,9 @@ function Install-FlutterSdk {
   if(!$drive -or $drive.Free -lt 12GB){Action 'Flutter SDK fallback' @{ok=$false;error='insufficient-verified-disk-space';code=$null};return}
   $dest=Join-Path $where 'flutter-3.47.2';if(Test-Path $dest){Action 'Flutter SDK fallback' @{ok=$false;error='existing-fallback-preserved';code=$null};return}
   $curl=Find-Tool 'curl.exe';$tar=Find-Tool 'tar.exe'
-  $m=Invoke-Bounded $curl @('--fail','--silent','--show-error','--location','--max-time','15','https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json') 20;Action 'Official Flutter archive manifest' $m
+  $manifestArgs=@('--fail','--silent','--show-error','--location','--max-time','15','https://storage.googleapis.com/flutter_infra_release/releases/releases_windows.json')
+  $m=Invoke-Bounded $curl $manifestArgs 20;Action 'Official Flutter archive manifest' $m
+  if(!$m.ok -and $m.error -eq 'timeout'){ $m=Invoke-Bounded $curl $manifestArgs 20;Action 'Official Flutter archive manifest bounded retry' $m }
   if(!$m.ok -or !$tar){return}
   try{$manifest=$m.output.Trim()|ConvertFrom-Json;$release=@($manifest.releases|Where-Object {$_.version -eq '3.47.2' -and $_.channel -eq 'stable' -and $_.archive -match '^stable/windows/flutter_windows_[0-9.]+-stable\.zip$' -and $_.sha256 -match '^[0-9a-fA-F]{64}$'})|Select-Object -First 1;if(!$release){throw 'missing'}}catch{Action 'Flutter archive selection' @{ok=$false;error='pinned-release-not-in-official-manifest';code=$null};return}
   $null=New-Item -ItemType Directory -Force -Path $where
@@ -109,7 +111,9 @@ function Phase-Android {
   $r=Invoke-Bounded $adb @('version');Report AndroidSDK $r
   $mgr=Find-Tool 'sdkmanager.bat' @((Join-Path $sdk 'cmdline-tools/latest/bin/sdkmanager.bat'))
   if(!$r.ok -and $mgr -and (Can-Repair) -and $java.ok){Action 'Android platform-tools install (no license bypass)' (Invoke-Bounded $mgr @('--install','platform-tools') 180);Report AndroidSDK (Invoke-Bounded (Find-Tool 'adb.exe' @((Join-Path $sdk 'platform-tools/adb.exe'))) @('version'))}
-  $script:Health.AndroidSDK.configured=if($script:Health.AndroidSDK.runtimeVerified -and $java.ok){'Yes'}else{'Unknown'}
+  $sdkList=if($mgr -and $java.ok){Invoke-Bounded $mgr @('--list_installed') 35}else{@{ok=$false;code=$null;error='sdkmanager-or-java-unavailable';output=''}}
+  Action 'Android installed package inventory' $sdkList
+  $script:Health.AndroidSDK.configured=if($script:Health.AndroidSDK.runtimeVerified -and $java.ok -and $sdkList.ok -and $sdkList.output -match 'platforms;android-\d+' -and $sdkList.output -match 'build-tools;\d+\.\d+'){'Yes'}else{'Unknown'}
 }
 function Phase-WindowsBuild {
   $vs=Find-Tool 'vswhere.exe' @((Join-Path 'C:\Program Files (x86)' 'Microsoft Visual Studio/Installer/vswhere.exe'))
@@ -118,4 +122,5 @@ function Phase-WindowsBuild {
   Report VisualStudio $r
   # Existing VS is not modified without a verified supported installer/workload and owner license acceptance.
 }
+
 

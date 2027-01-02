@@ -134,3 +134,7 @@ Run `./scripts/setup_environment.ps1` from the existing Windows workspace to obt
 ### V9.5 Windows one-click recovery
 
 Run `scripts/Repair-Orient-Plus.cmd` in the normal owner session, or use `scripts/repair_and_setup_all.ps1` with Audit, RepairAndSetup, Verify or Resume. See [V9.5 environment recovery](docs/setup/environment-v9.5.md). Actual managed run is partially accepted; no live connected features or release.
+
+### V9.6 permission-aware owner recovery
+
+Double-click `scripts/Repair-Orient-Plus.cmd` from the ordinary Windows owner session. Only the reviewed Windows feature/kernel phase can request UAC; normal development resumes unelevated. No policy bypass or automatic restart. See [V9.6 recovery](docs/setup/environment-v9.6.md). Environment, services, authentication and release acceptance are separate.
