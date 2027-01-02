@@ -127,3 +127,6 @@ Existing Android, iOS and Web configuration values were validated offline; no pu
 
 ### V9.3 public information site
 A lightweight, framework-free public website provides 15 English/Urdu routes (30 HTML pages) with gated account information and draft policies. No connected data or login, no hosting deployed. See [public website and OAuth setup](docs/setup/public-site-v9.3.md). Existing unified Flutter app is unchanged.
+
+### Windows environment preflight (V9.4)
+Run `./scripts/setup_environment.ps1` from the existing Windows workspace to obtain bounded, redacted readiness diagnostics; add `-RunRegression` for independent source tests. Local stack starts only with explicit disposable confirmation and verified prerequisites. See [environment recovery](docs/setup/environment-v9.4.md). No system permission bypass or hosted deployment.
