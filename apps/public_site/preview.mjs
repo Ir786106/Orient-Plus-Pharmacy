@@ -1,0 +1,5 @@
+import http from 'node:http';import path from 'node:path';import fs from 'node:fs';import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../dist/public-site');
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'};
+const server=http.createServer((req,res)=>{try{const u=new URL(req.url,'http://127.0.0.1');let f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(f!==root&&!f.startsWith(root+path.sep))throw Error('path');if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');let status=200;if(!fs.existsSync(f)||!fs.statSync(f).isFile()){status=404;f=path.join(root,'404.html');}const type=types[path.extname(f)];if(!type)throw Error('unsupported');res.writeHead(status,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});res.end(fs.readFileSync(f));}catch{res.writeHead(404);res.end('Not found');}});
+server.listen(7357,'127.0.0.1',()=>console.log('Local informational preview: http://127.0.0.1:7357/'));
