@@ -29,3 +29,5 @@ Phase 8A.3: ordinary verification and native CI are read-only and must not publi
 Phase 8 publication: when explicitly authorized by the owner, a reviewed synthetic checkpoint may merge into main via the normal protected PR procedure after exact-source verification and native builds succeed. Keep main the default, retain history, and preserve owner-only tag authorization and release collision protection. Never merge unreviewed clinical or production functionality.
 
 V9.2: keep owner-provided Firebase client configs and generated options under ignored local paths until reviewed native runner/SDK reconciliation. Offline registration validation is not live provider testing. No partial runner directories, duplicate registrations, unverified Windows fallback, private OAuth secret, hosted third-party auth activation or new release.
+
+V9.3: public static information preview may be prepared separately, but no production policy, verified domain, live deployment or provider activation may be claimed before owner approval and verified target/HTTPS/security acceptance. Keep preview non-indexed, no login/forms or real health data. Never deploy unrelated Firebase products.
