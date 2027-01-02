@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {classify,localReady} from './environment_audit.mjs';
+test('permission denial overrides success or version text',()=>assert.equal(classify({status:0,stdout:'Docker version 29.10.2',stderr:'Access is denied'},/Docker version/),'permission-blocked'));
+test('missing executable and timeout are distinct',()=>{assert.equal(classify({error:{code:'ENOENT'}},/x/),'not-found');assert.equal(classify({error:{code:'ETIMEDOUT'}},/x/),'timeout')});
+test('daemon failure is not CLI success',()=>assert.equal(classify({status:1,stderr:'failed to connect to the docker API'}),'engine-unavailable'));
+test('WSL unsupported option including UTF-16-style nul',()=>assert.equal(classify({status:1,stdout:'I\0n\0valid command line option'}),'unsupported-option'));
+test('successful output must match evidence pattern',()=>{assert.equal(classify({status:0,stdout:'unrelated'},/Docker version/),'unverified');assert.equal(classify({status:0,stdout:'Docker version 29.10.2'},/Docker version/),'verified')});
+test('gate requires all prerequisites, cannot be satisfied by installed-only CLI',()=>{const r={wslRuntime:'verified',dockerEngine:'verified',supabaseCli:'verified',localTarget:'verified'};assert.ok(localReady(r));for(const k of Object.keys(r))assert.equal(localReady({...r,[k]:'permission-blocked'}),false);assert.equal(localReady({dockerCli:'verified'}),false)});

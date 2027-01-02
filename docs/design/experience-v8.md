@@ -12,3 +12,6 @@ The four supplied inspiration references describe pharmacy ecommerce, illustrate
 New widget tests cover onboarding navigation/persistence, Urdu direction, 320/390/768/1024/1440/1920 landing widths, sample search, mocked auth/reset and registration validation. Existing role routing and cart tests use the new explicit demo picker. Actual test status is tracked in PROJECT_STATUS and CI. Manual screenshot capture, fonts, full platform accessibility and visual testing are pending, not claimed.
 
 Design reference: https://github.com/21ar/open-ui/blob/main/guides/shots/0327/DESIGN.md (interaction principles only).
+
+## V8.1 service information
+The public landing includes a responsive delivery lifecycle illustration and six payment capability cards. Status is conveyed with text, not color alone. No cards perform transactions and no service-area claims are made. The navigation menu jumps to the section. Existing responsive tests assert the capability labels; actual rendering awaits Flutter verification.

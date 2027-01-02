@@ -1,0 +1,16 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {pages} from '../apps/public_site/content.mjs';
+import {build,url,render} from '../apps/public_site/build.mjs';
+const required=['/','/about','/medicines','/privacy-policy','/terms-of-service','/contact','/delete-account','/delivery-policy','/refund-policy','/prescription-policy','/downloads','/faq','/login','/signup','/forgot-password'];
+const out=fs.mkdtempSync(path.join(os.tmpdir(),'orient-site-'));
+test('every requested route exists with English and Urdu direct HTML',()=>{assert.deepEqual(pages.map(p=>p[0]),required);assert.equal(build(out),30);for(const l of ['en','ur'])for(const r of required)assert.ok(fs.existsSync(path.join(out,url(r,l).slice(1),'index.html')));});
+test('all local href and asset links resolve without Flutter or auth',()=>{for(const l of ['en','ur'])for(const p of pages){const h=render(p,l);for(const m of h.matchAll(/(?:href|src)="(\/[^"]*)"/g)){const rel=m[1].slice(1);const dest=path.join(out,rel.endsWith('/')||!rel?rel+'index.html':rel);assert.ok(fs.existsSync(dest),m[1]);}}});
+test('every page has title, description, noindex, semantic landmark and language',()=>{for(const l of ['en','ur'])for(const p of pages){const h=render(p,l);assert.match(h,new RegExp('lang="'+l+'" dir="'+(l==='ur'?'rtl':'ltr')+'"'));assert.match(h,/<title>[^<]+<\/title>/);assert.match(h,/name="description"/);assert.match(h,/name="robots" content="noindex,nofollow"/);assert.match(h,/<main [^>]*id="main"/);assert.equal((h.match(/<h1>/g)||[]).length,1);assert.match(h,/href="#main"/);}});
+test('public pages cannot collect login, payment, prescription or personal details',()=>{for(const l of ['en','ur'])for(const p of pages){const h=render(p,l);assert.doesNotMatch(h,/<form\b|type="password"|type="file"|type="email"|firebaseapp\.com|supabase\.co|GOCSPX-/i);assert.doesNotMatch(h,/<script[^>]*src="https?:/i);}});
+test('legal drafts and identity gate are explicit, no fake completion',()=>{for(const r of ['/privacy-policy','/terms-of-service','/delete-account','/delivery-policy','/refund-policy','/prescription-policy'])assert.match(render(pages.find(p=>p[0]===r),'en'),/Owner approval/);assert.match(render(pages.find(p=>p[0]==='/delete-account'),'en'),/verify account ownership/);assert.match(render(pages.find(p=>p[0]==='/login'),'en'),/Do not enter credentials/);});
+test('preview is non-indexed, with 404 and no fabricated sitemap',()=>{assert.match(fs.readFileSync(path.join(out,'robots.txt'),'utf8'),/Disallow: \//);assert.ok(fs.existsSync(path.join(out,'404.html')));assert.ok(!fs.existsSync(path.join(out,'sitemap.xml')));});
+test('hosting serves isolated output with no wildcard rewrites or unrelated deploy targets',()=>{const c=JSON.parse(fs.readFileSync(new URL('../firebase.json',import.meta.url),'utf8'));assert.deepEqual(Object.keys(c),['hosting']);assert.equal(c.hosting.public,'dist/public-site');assert.ok(!c.hosting.rewrites);assert.match(JSON.stringify(c.hosting.headers),/form-action 'none'/);assert.match(JSON.stringify(c.hosting.headers),/noindex/);});

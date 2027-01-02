@@ -9,7 +9,16 @@ import 'premium_auth.dart';
 
 const onboardingKey = 'orient.public.onboarding.v1';
 
-enum _Surface { loading, onboarding, landing, roles, login, signup }
+enum _Surface {
+  loading,
+  startupError,
+  onboarding,
+  welcome,
+  landing,
+  roles,
+  login,
+  signup,
+}
 
 /// Only presentation preferences are persisted. No tokens or passwords.
 class PublicJourney extends StatefulWidget {
@@ -27,6 +36,7 @@ class PublicJourney extends StatefulWidget {
 class _PublicJourneyState extends State<PublicJourney> {
   _Surface surface = _Surface.loading;
   bool urdu = false;
+  bool guest = false;
   @override
   void initState() {
     super.initState();
@@ -34,26 +44,34 @@ class _PublicJourneyState extends State<PublicJourney> {
   }
 
   Future<void> initialize() async {
+    if (kIsWeb) {
+      go(_Surface.landing);
+      return;
+    }
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 8),
+      );
       if (mounted && surface == _Surface.loading) {
         setState(
-          () => surface = kIsWeb || (prefs.getBool(onboardingKey) ?? false)
-              ? _Surface.landing
+          () => surface = (prefs.getBool(onboardingKey) ?? false)
+              ? _Surface.login
               : _Surface.onboarding,
         );
       }
     } catch (_) {
-      if (mounted && surface == _Surface.loading) go(_Surface.onboarding);
+      if (mounted && surface == _Surface.loading) go(_Surface.startupError);
     }
   }
 
   void go(_Surface next) => setState(() => surface = next);
 
-  Future<void> complete() async {
-    go(_Surface.landing);
+  Future<void> complete([_Surface next = _Surface.welcome]) async {
+    go(next);
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 8),
+      );
       await prefs.setBool(onboardingKey, true);
     } catch (_) {
       // A failed non-sensitive preference write never blocks navigation.
@@ -68,35 +86,73 @@ class _PublicJourneyState extends State<PublicJourney> {
           mainAxisSize: MainAxisSize.min,
           children: [
             OrientBrand(),
+            SizedBox(height: 12),
+            Text('Your pharmacy, connected.'),
             SizedBox(height: 24),
-            CircularProgressIndicator(),
+            CircularProgressIndicator(
+              semanticsLabel: 'Checking startup preferences',
+            ),
           ],
+        ),
+      ),
+    ),
+    _Surface.startupError => Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const OrientBrand(),
+              const SizedBox(height: 20),
+              const Text('Startup preferences unavailable. Try again.'),
+              FilledButton(
+                onPressed: () {
+                  go(_Surface.loading);
+                  initialize();
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
         ),
       ),
     ),
     _Surface.onboarding => CareOnboarding(
       urdu: urdu,
       onLanguage: () => setState(() => urdu = !urdu),
-      onComplete: complete,
-      onLogin: () {
-        complete();
-        go(_Surface.login);
+      onComplete: () => complete(),
+      onLogin: () => complete(_Surface.login),
+    ),
+    _Surface.welcome => CareWelcome(
+      urdu: urdu,
+      onLanguage: () => setState(() => urdu = !urdu),
+      onLogin: () => go(_Surface.login),
+      onSignup: () => go(_Surface.signup),
+      onGuest: () {
+        guest = true;
+        go(_Surface.landing);
+      },
+      onDemo: () {
+        guest = false;
+        go(_Surface.roles);
       },
     ),
     _Surface.landing => PublicLanding(
+      showDemoActions: !guest,
       onOnboarding: () => go(_Surface.onboarding),
       onRoles: () => go(_Surface.roles),
       onLogin: () => go(_Surface.login),
       onSignup: () => go(_Surface.signup),
       onCustomer: widget.onCustomer,
     ),
-    _Surface.roles => widget.rolePicker(() => go(_Surface.landing)),
+    _Surface.roles => widget.rolePicker(() => go(_Surface.welcome)),
     _Surface.login || _Surface.signup => PremiumAuthPage(
       key: ValueKey(surface),
       initialView: surface == _Surface.signup
           ? AuthView.signup
           : AuthView.login,
-      onBack: () => go(_Surface.landing),
+      onBack: () => go(_Surface.welcome),
     ),
   };
 }
@@ -109,18 +165,11 @@ class _Intro {
 
 const _slides = [
   _Intro(
-    'Healthcare, Closer to You',
+    'Find Medicines Easily',
     'Find medicines and pharmacy essentials in one convenient place.',
     'صحت کی سہولت آپ کے قریب',
     'ادویات اور ضروری اشیاء ایک جگہ تلاش کریں۔',
     CareScene.pharmacy,
-  ),
-  _Intro(
-    'Your Medicines, Delivered',
-    'Explore the planned ordering and delivery experience. Live fulfillment is not yet available.',
-    'آپ کی ادویات، آپ تک',
-    'ڈیلیوری کا نظام ابھی تیاری میں ہے۔',
-    CareScene.delivery,
   ),
   _Intro(
     'Upload Your Prescription',
@@ -130,11 +179,11 @@ const _slides = [
     CareScene.prescription,
   ),
   _Intro(
-    'Manage Your Pharmacy Needs',
-    'Explore orders, prescriptions and payment workflows in the synthetic demo.',
-    'اپنی فارمیسی کی ضروریات سنبھالیں',
-    'آرڈرز، نسخے اور ادائیگی کا ڈیمو دیکھیں۔',
-    CareScene.account,
+    'Medicines at Your Doorstep',
+    'Explore planned delivery or pharmacy pickup. Live fulfillment is not yet available.',
+    'آپ کی ادویات، آپ تک',
+    'ڈیلیوری کا نظام ابھی تیاری میں ہے۔',
+    CareScene.delivery,
   ),
 ];
 
@@ -336,6 +385,162 @@ class _CareOnboardingState extends State<CareOnboarding> {
   );
 }
 
+/// AU05 is deliberately outside the onboarding PageView.
+class CareWelcome extends StatelessWidget {
+  const CareWelcome({
+    super.key,
+    required this.urdu,
+    required this.onLanguage,
+    required this.onLogin,
+    required this.onSignup,
+    required this.onGuest,
+    this.onDemo,
+  });
+  final bool urdu;
+  final VoidCallback onLanguage, onLogin, onSignup, onGuest;
+  final VoidCallback? onDemo;
+
+  String tr(String english, String urduText) => urdu ? urduText : english;
+
+  void showNotice(BuildContext context, bool privacy) => showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(
+        privacy
+            ? tr('Privacy preview', 'رازداری')
+            : tr('Terms preview', 'شرائط'),
+      ),
+      content: Text(
+        tr(
+          'This demonstration uses fictional information only. Do not enter real health information or credentials. Production policies are not yet approved.',
+          'صرف فرضی معلومات استعمال کریں۔ حقیقی صحت کی معلومات یا پاس ورڈ درج نہ کریں۔',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(tr('Close', 'بند کریں')),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: urdu ? TextDirection.rtl : TextDirection.ltr,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const OrientBrand(),
+        actions: [
+          TextButton(onPressed: onLanguage, child: Text(tr('اردو', 'English'))),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 860;
+            final copy = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  tr(
+                    'Welcome to Orient Plus Pharmacy',
+                    'اورینٹ پلس فارمیسی میں خوش آمدید',
+                  ),
+                  style: Theme.of(context).textTheme.displaySmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  tr(
+                    'Your medicines, prescriptions and pharmacy services in one convenient place.',
+                    'ادویات، نسخے اور فارمیسی خدمات ایک جگہ۔',
+                  ),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: onLogin,
+                  child: Text(tr('Sign in', 'لاگ ان')),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: onSignup,
+                  child: Text(
+                    tr('Create customer account', 'کسٹمر اکاؤنٹ بنائیں'),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onGuest,
+                  child: Text(tr('Browse as guest', 'بطور مہمان دیکھیں')),
+                ),
+                if (onDemo != null) ...[
+                  const Divider(height: 24),
+                  Text(
+                    tr(
+                      'Synthetic demonstration only; not authenticated access.',
+                      'صرف فرضی ڈیمو، حقیقی رسائی نہیں۔',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onDemo,
+                    child: Text(
+                      tr('Explore demo workspaces', 'ڈیمو ورک اسپیس دیکھیں'),
+                    ),
+                  ),
+                ],
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => showNotice(context, false),
+                      child: Text(tr('Terms', 'شرائط')),
+                    ),
+                    TextButton(
+                      onPressed: () => showNotice(context, true),
+                      child: Text(tr('Privacy', 'رازداری')),
+                    ),
+                  ],
+                ),
+              ],
+            );
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1200),
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(wide ? 36 : 20),
+                  child: wide
+                      ? Row(
+                          children: [
+                            const Expanded(
+                              flex: 52,
+                              child: CareArt(scene: CareScene.pharmacy),
+                            ),
+                            const SizedBox(width: 40),
+                            Expanded(flex: 48, child: copy),
+                          ],
+                        )
+                      : Column(
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: const CareArt(scene: CareScene.pharmacy),
+                            ),
+                            const SizedBox(height: 24),
+                            copy,
+                          ],
+                        ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
 class PublicLanding extends StatefulWidget {
   const PublicLanding({
     super.key,
@@ -344,7 +549,9 @@ class PublicLanding extends StatefulWidget {
     required this.onLogin,
     required this.onSignup,
     required this.onOnboarding,
+    this.showDemoActions = true,
   });
+  final bool showDemoActions;
   final VoidCallback onRoles, onCustomer, onLogin, onSignup, onOnboarding;
   @override
   State<PublicLanding> createState() => _PublicLandingState();
@@ -353,6 +560,7 @@ class PublicLanding extends StatefulWidget {
 class _PublicLandingState extends State<PublicLanding> {
   final catalogueKey = GlobalKey(),
       processKey = GlobalKey(),
+      servicesKey = GlobalKey(),
       infoKey = GlobalKey();
   String query = '', category = '';
   final products = const DemoCatalogRepository().products();
@@ -400,11 +608,12 @@ class _PublicLandingState extends State<PublicLanding> {
               icon: const Icon(Icons.search),
               label: const Text('Explore medicines'),
             ),
-            OutlinedButton.icon(
-              onPressed: widget.onCustomer,
-              icon: const Icon(Icons.medical_services_outlined),
-              label: const Text('Customer demo'),
-            ),
+            if (widget.showDemoActions)
+              OutlinedButton.icon(
+                onPressed: widget.onCustomer,
+                icon: const Icon(Icons.medical_services_outlined),
+                label: const Text('Customer demo'),
+              ),
           ],
         ),
         const SizedBox(height: 12),
@@ -426,6 +635,8 @@ class _PublicLandingState extends State<PublicLanding> {
                   reveal(catalogueKey);
                 case 'process':
                   reveal(processKey);
+                case 'services':
+                  reveal(servicesKey);
                 case 'about':
                   reveal(infoKey);
                 case 'onboarding':
@@ -440,6 +651,7 @@ class _PublicLandingState extends State<PublicLanding> {
                 child: Text('Medicines and categories'),
               ),
               PopupMenuItem(value: 'process', child: Text('How it works')),
+              PopupMenuItem(value: 'services', child: Text('Services')),
               PopupMenuItem(value: 'about', child: Text('About and FAQ')),
               PopupMenuItem(
                 value: 'onboarding',
@@ -490,11 +702,12 @@ class _PublicLandingState extends State<PublicLanding> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: widget.onRoles,
-                    icon: const Icon(Icons.badge_outlined),
-                    label: const Text('Explore demo workspaces'),
-                  ),
+                  if (widget.showDemoActions)
+                    OutlinedButton.icon(
+                      onPressed: widget.onRoles,
+                      icon: const Icon(Icons.badge_outlined),
+                      label: const Text('Explore demo workspaces'),
+                    ),
                   const SizedBox(height: 36),
                   Text(
                     'Explore the sample catalogue',
@@ -590,7 +803,7 @@ class _PublicLandingState extends State<PublicLanding> {
                                         builder: (context) => AlertDialog(
                                           title: Text(p.name),
                                           content: Text(
-                                            'Synthetic sample. ${p.requiresPrescription ? 'Pharmacist verification is required; no live fulfillment.' : 'Open the customer demo to explore the cart.'}',
+                                            'Synthetic sample. ${p.requiresPrescription ? 'Pharmacist verification is required; no live fulfillment.' : 'Sign in is required for private account features.'}',
                                           ),
                                           actions: [
                                             TextButton(
@@ -598,15 +811,16 @@ class _PublicLandingState extends State<PublicLanding> {
                                                   Navigator.pop(context),
                                               child: const Text('Close'),
                                             ),
-                                            FilledButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                                widget.onCustomer();
-                                              },
-                                              child: const Text(
-                                                'Open customer demo',
+                                            if (widget.showDemoActions)
+                                              FilledButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                  widget.onCustomer();
+                                                },
+                                                child: const Text(
+                                                  'Open customer demo',
+                                                ),
                                               ),
-                                            ),
                                           ],
                                         ),
                                       ),
@@ -679,6 +893,14 @@ class _PublicLandingState extends State<PublicLanding> {
                   ),
                   const SizedBox(height: 32),
                   Text(
+                    'Delivery and payment services',
+                    key: servicesKey,
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  const _ServicePreview(),
+                  const SizedBox(height: 32),
+                  Text(
                     'About Orient Plus Pharmacy',
                     key: infoKey,
                     style: theme.textTheme.headlineMedium,
@@ -740,6 +962,123 @@ class _PublicLandingState extends State<PublicLanding> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Read-only capability preview; never initiates payment or delivery.
+class _ServicePreview extends StatelessWidget {
+  const _ServicePreview();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OrientPanel(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final content = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Delivery preview', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Live fulfillment and tracking are unavailable. Service areas are not configured.',
+                  ),
+                  const SizedBox(height: 12),
+                  for (final step in const [
+                    (Icons.fact_check_outlined, 'Pharmacy review'),
+                    (Icons.receipt_long_outlined, 'Order confirmation'),
+                    (Icons.local_shipping_outlined, 'Dispatch'),
+                    (Icons.home_outlined, 'Delivery'),
+                  ])
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(step.$1),
+                      title: Text(step.$2),
+                      subtitle: const Text('Planned'),
+                    ),
+                ],
+              );
+              return constraints.maxWidth >= 680
+                  ? Row(
+                      children: [
+                        const Expanded(
+                          child: CareArt(scene: CareScene.delivery),
+                        ),
+                        const SizedBox(width: 28),
+                        Expanded(child: content),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        const CareArt(scene: CareScene.delivery),
+                        const SizedBox(height: 16),
+                        content,
+                      ],
+                    );
+            },
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text('Payment methods', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 8),
+        const Text('All methods below are unavailable for real transactions.'),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 900
+                ? 3
+                : constraints.maxWidth >= 560
+                ? 2
+                : 1;
+            final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final method in const [
+                  (Icons.payments_outlined, 'Cash on Delivery', 'Planned'),
+                  (Icons.qr_code_2, 'Raast', 'Merchant verification pending'),
+                  (
+                    Icons.account_balance_outlined,
+                    'Bank transfer',
+                    'Merchant verification pending',
+                  ),
+                  (
+                    Icons.account_balance_wallet_outlined,
+                    'JazzCash',
+                    'Not configured',
+                  ),
+                  (
+                    Icons.account_balance_wallet_outlined,
+                    'Easypaisa',
+                    'Not configured',
+                  ),
+                  (
+                    Icons.credit_card_outlined,
+                    'Debit and credit cards',
+                    'Not configured',
+                  ),
+                ])
+                  SizedBox(
+                    width: width,
+                    child: OrientPanel(
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(method.$1),
+                        title: Text(method.$2),
+                        subtitle: Text(method.$3),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

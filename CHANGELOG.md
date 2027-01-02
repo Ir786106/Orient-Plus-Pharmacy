@@ -102,3 +102,27 @@ Connected web compile on d90965d: default customer demo web build succeeded; con
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+## 0.7.2 - V8.1 service information checkpoint (2027-01-02)
+- Added responsive delivery and payment availability section and navigation in the synthetic public landing. No real transactions enabled.
+- Local 343 domain and 21 packaging checks passed; new widget assertions pending Flutter runtime verification.
+
+## V9.1 - authentication entry checkpoint (2027-01-02)
+- Native AU01–AU05 replaced four onboarding steps with three and separate welcome; returning signed-out login, guest isolation, connected no-fallback entry.
+- AU14 recovery instruction surface and fail-closed AU08 staff assurance surface. Provider callback, genuine MFA, backend assurance and canonical onboarding remain blocked. Local 343 domain and 21 packaging checks passed; Flutter verification pending.
+
+## V9.2 - 2027-01-02 (registration preflight, partial)
+- Validated owner-supplied Android/iOS/Web client registrations offline; prepare ignored option draft with no SDK activation. Eight new offline validation tests (29 total Node fixtures), 343 existing Dart checks passed; core analysis and static SQL passed.
+- Fixed unified Flutter non-const constructor analyzer diagnostic from V9.1; exact-source Flutter rerun pending. No hosted changes, native build, live auth or release.
+
+## V9.3 - 2027-01-02 (public information preflight)
+- Added bilingual public static site, 30 direct HTML pages, legal drafts, no live account forms, original logo, isolated Firebase Hosting configuration and seven static tests. Prior V9.2 8/8 push and PR, 3/3 native CI passed. Local HTTP blocked by managed socket permission. No new deployment or release.
+
+## V9.4 - 2027-01-02 (environment preflight)
+- Added bounded diagnostic/setup scripts and six fixtures; 42 Node and 343 Dart checks pass, core/static SQL clean. Local environment audit actually returned blocked readiness. V9.3 native passed, database startup port conflict, exact-source failed-job rerun requested. No environment installation, hosted or release changes.
+
+### V9.5 environment recovery checkpoint (partial)
+- Added actual supported repair/install routes with bounded execution, redacted checkpoint/health, owner launcher, guarded disposable local services and demo emulator smoke. Repair mode and corrected Resume attempted; managed permissions/network prevent local runtime acceptance. No new production release.
+
+### V9.6 permission-aware owner recovery (partial)
+- Added isolated administrator feature/kernel phase and normal-user bootstrap, PowerShell discovery/fallback, UAC decline/restart handling and distinct environment/service/acceptance exit codes. Actual managed recovery remains blocked; confirmed prior CI and new local automation tests. No production release.

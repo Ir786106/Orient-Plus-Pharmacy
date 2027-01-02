@@ -115,3 +115,26 @@ Demo checkout, prescription upload and clinical approval are intentionally disab
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+### Public service information (V8.1 checkpoint)
+The synthetic landing page now includes a responsive delivery lifecycle and explicit planned/unconfigured payment-method information. It does not initiate payments, delivery or prescription processing. New widget assertions await exact-source CI; no new public release is implied.
+
+### V9.1 authentication wireflow checkpoint
+Native first-launch journey now uses exactly three onboarding slides followed by a separate welcome; returning signed-out users open login. Guest sample catalogue is isolated from demo workspaces. Connected staff assurance is fail-closed in the client; provider MFA, canonical registration and verified recovery callbacks remain unfinished. See [AU01–AU16 matrix](docs/design/authentication-wireflow.md). No new release or screenshot implied.
+
+### V9.2 Firebase client configuration checkpoint
+Existing Android, iOS and Web configuration values were validated offline; no public config keys are committed. The private draft is not imported into Flutter and provider activation remains gated. See [Firebase and OAuth setup](docs/setup/firebase-v9.2.md). Eight offline registration checks added; existing domain regression remains 343/343. V9.1 Flutter analyzer diagnostic fixed in source, exact-source rerun pending.
+
+### V9.3 public information site
+A lightweight, framework-free public website provides 15 English/Urdu routes (30 HTML pages) with gated account information and draft policies. No connected data or login, no hosting deployed. See [public website and OAuth setup](docs/setup/public-site-v9.3.md). Existing unified Flutter app is unchanged.
+
+### Windows environment preflight (V9.4)
+Run `./scripts/setup_environment.ps1` from the existing Windows workspace to obtain bounded, redacted readiness diagnostics; add `-RunRegression` for independent source tests. Local stack starts only with explicit disposable confirmation and verified prerequisites. See [environment recovery](docs/setup/environment-v9.4.md). No system permission bypass or hosted deployment.
+
+### V9.5 Windows one-click recovery
+
+Run `scripts/Repair-Orient-Plus.cmd` in the normal owner session, or use `scripts/repair_and_setup_all.ps1` with Audit, RepairAndSetup, Verify or Resume. See [V9.5 environment recovery](docs/setup/environment-v9.5.md). Actual managed run is partially accepted; no live connected features or release.
+
+### V9.6 permission-aware owner recovery
+
+Double-click `scripts/Repair-Orient-Plus.cmd` from the ordinary Windows owner session. Only the reviewed Windows feature/kernel phase can request UAC; normal development resumes unelevated. No policy bypass or automatic restart. See [V9.6 recovery](docs/setup/environment-v9.6.md). Environment, services, authentication and release acceptance are separate.

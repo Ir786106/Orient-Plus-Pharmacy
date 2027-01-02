@@ -10,6 +10,8 @@ Future<void> enterPicker(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({onboardingKey: true});
   await tester.pumpWidget(const UnifiedDemoApp());
   await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Back'));
+  await tester.pumpAndSettle();
   final picker = find.text('Explore demo workspaces');
   await tester.ensureVisible(picker);
   await tester.tap(picker);
@@ -31,7 +33,7 @@ void main() {
     expect(find.text('Access denied'), findsWidgets);
     await tester.tap(find.byTooltip('Exit workspace'));
     await tester.pumpAndSettle();
-    expect(find.text('Your Health. Our Priority.'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
   });
   for (final role in WorkspaceRole.values) {
     testWidgets('opens ${role.label} workspace', (tester) async {

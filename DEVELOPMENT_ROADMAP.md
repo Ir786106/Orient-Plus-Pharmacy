@@ -89,3 +89,33 @@ Phase 7 acceptance update: exact-revision CI, unified widget/web/native builds a
 - Implemented original Flutter medical illustrations, native first-run onboarding with local non-sensitive completion, web/public landing, responsive sign-in/signup-preview/recovery, search/filter from existing synthetic catalogue, explicit demo role-picker separation, Urdu/RTL onboarding and reduced-motion controls.
 - Connected login still uses existing opt-in Supabase AuthGateway and trusted workspace resolution; external Firebase/Google, registration, account linking, secure uploads, clinical and payment writes remain disabled. No private provider configuration or production changes.
 - New widget tests require actual Flutter CI; local SDK invocation remains blocked. Documentation: docs/design/experience-v8.md. No screenshot, device launch or new release claimed for this candidate.
+
+### V8.1 public service discovery
+- [x] Add clearly unavailable delivery and payment-method previews using shared panels and original illustration.
+- [ ] Verify Flutter responsive widget assertions and visual layout; connected delivery/payment remains gated by server acceptance.
+
+### V9.1 authentication wireflow
+- [x] Source implementation AU01–AU05, responsive welcome and independent synthetic guest path; connected entry without demo fallback.
+- [x] AU08 staff blocked screen and AU14 recovery instruction state; no fake challenge or success.
+- [ ] Verify widget tests and manual mobile/desktop screenshots. Complete authoritative provider token verification, canonical identity, MFA backend enforcement, signup/email recovery callbacks, AU10–12 and AU15–16; exact-source native builds and separately authorized release.
+
+### V9.2 Firebase client setup
+- [x] Validate three existing registered platform configs offline; prepare private Dart options draft, eight synthetic negative/positive tests.
+- [x] Fix V9.1 analyzer diagnostic in source; CI acceptance pending.
+- [ ] Reconcile existing registrations with authorized FlutterFire CLI, create full native runners, resolve compatible Firebase dependencies and verify initialization in isolation. Verify Windows support first.
+- [ ] Complete trusted canonical provider mapping, all effective authorization gates, genuine customer email action flows, Google OAuth, staff MFA, FCM and platform-specific tests before activation. Exact-source package/release and installation remain separate.
+
+### V9.3 public information and OAuth setup
+- [x] Build 15 direct routes in English + Urdu, isolated static preview, policy drafts and seven static checks.
+- [ ] Owner/legal/translation review, real browser accessibility/visual and HTTPS preview verification; inspect existing Hosting target, then authorized publication.
+- [ ] Confirm Google test user/scopes/client/branding/domain ownership, secure provider secret entry only after canonical auth and authorization acceptance. No hosted Supabase changes or release without separate gates.
+
+### V9.4 reproducible Windows setup
+- [x] Read-only actual environment audit, redacted bounded probes and independent regression automation; unify local Flutter test runner.
+- [ ] Owner-context WSL/Docker/Firebase/Flutter permission recovery and supported tool installation, real Linux/container/CLI/Studio checks. Run disposable local full runtime suites before connected workflows. Verify exact CI rerun and native artifact acceptance; no new release until gates pass.
+
+### V9.5 - one-click environment recovery
+- Implemented bounded master, repair paths and local service gates; validated syntax/automation and executed actual repair attempts. Pending: owner session WSL/Docker, supported SDK/CLI access, verified new disposable database and Auth integration, full native builds and exact-source checks. Keep connected business, production and release gated.
+
+### V9.6 owner prerequisite recovery
+- Two-stage launcher and tested exit decisions implemented; current managed audit/Resume remains permission-blocked. Pending genuine owner UAC, policy/feature and runtime verification, isolated local DB/emulator tests, canonical identity/provider acceptance and exact-source native builds. No release before completion.

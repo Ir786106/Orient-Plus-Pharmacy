@@ -30,3 +30,10 @@ dist/
 *.jks
 *.keystore
 **/key.properties
+
+# Private local Firebase client configuration staging
+**/firebase_options.dart
+**/firebase-web.json
+
+# Private environment recovery state and dependencies
+.local/

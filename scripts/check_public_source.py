@@ -11,6 +11,7 @@ patterns = [
     r"sb_secret_[A-Za-z0-9_-]{20,}",
     r"AIza[A-Za-z0-9_-]{35}",
     r"AKIA[A-Z0-9]{16}",
+    r"GOCSPX-[A-Za-z0-9_-]+",
     r"eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}",
 ]
 compiled = [re.compile(pattern) for pattern in patterns]
@@ -22,7 +23,7 @@ for name in sorted(set(paths) - {''}):
     if not file.is_file() or file.is_symlink():
         failures.append(name)
         continue
-    if (file.name.startswith('.env') and file.name != '.env.example') or file.suffix.lower() in {'.pem', '.key', '.p12', '.pfx', '.sqlite', '.db', '.docx', '.zip'} or file.name in {'google-services.json', 'GoogleService-Info.plist'} or file.name.startswith('service-account') or name.startswith(('docs/source/', 'ml/datasets/private/')):
+    if (file.name.startswith('.env') and file.name != '.env.example') or file.suffix.lower() in {'.pem', '.key', '.p12', '.pfx', '.sqlite', '.db', '.docx', '.zip'} or file.name in {'google-services.json', 'GoogleService-Info.plist', 'firebase_options.dart', 'firebase-web.json'} or file.name.startswith('service-account') or name.startswith(('docs/source/', 'ml/datasets/private/')):
         failures.append(name)
         continue
     try:
